@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { useAppStore } from '../../store/useAppStore';
 import { ACCENT, DAMP, EXPLODE_DISTANCE, METAL } from '../../lib/theme';
+import { PartTooltip } from '../UI/PartTooltip';
+import { Hotspot } from '../Hotspot/Hotspot';
 
 /**
  * SHARED CONTRACT — every procedural model part wraps its geometry in this.
@@ -35,6 +38,8 @@ export type SelectablePartProps = {
   scale?: number | [number, number, number];
   /** Unit-ish direction the part moves toward in exploded view. */
   explodeDir?: [number, number, number];
+  /** 1-based number shown in the part's hotspot marker. */
+  index?: number;
   color?: string;
   emissive?: string;
   metalness?: number;
@@ -51,6 +56,7 @@ export function SelectablePart({
   rotation,
   scale,
   explodeDir = [0, 0, 0],
+  index = 1,
   color = METAL.base,
   emissive = ACCENT,
   metalness = 0.8,
@@ -151,6 +157,18 @@ export function SelectablePart({
         transparent
         opacity={1}
       />
+      <Html center distanceFactor={10} zIndexRange={[40, 0]}>
+        {hovered ? (
+          <PartTooltip label={name} />
+        ) : (
+          <Hotspot
+            number={index}
+            selected={isSelected}
+            dimmed={dimmed}
+            onSelect={() => selectPart(isSelected ? null : partId)}
+          />
+        )}
+      </Html>
     </mesh>
   );
 }
