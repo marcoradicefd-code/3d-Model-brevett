@@ -1,0 +1,398 @@
+[
+ {
+  "patentId": "US10144532B2",
+  "title": "Craft using an inertial mass reduction device (Pais Navy craft)",
+  "iconicReference": "Cono di Pais / craft triangolare-delta tipo TR-3B; il corpo principale e' il classico \"cono di Pais\" con cavita' risonante concentrica.",
+  "silhouette": "cone (corpo conico/affusolato a profilo triangolare-delta) con doppia parete a guscio concentrico interno",
+  "overallProportions": "Corpo conico/lenticolare-allungato a profilo triangolare visto di lato, orientamento verticale-affusolato con apice in avanti/alto; guscio esterno liscio che racchiude una cavita' risonante concentrica; intorno al corpo un sottile strato/alone sferico-ellissoidale (vacuum plasma polarizzato).",
+  "components": [
+   {
+    "partId": "hull-cavity",
+    "formDescription": "Doppio guscio concentrico: parete esterna conica/affusolata liscia (5) e parete interna (10) coassiale; tra le due si forma una cavita' risonante toroidale/anulare (15). Three.js: ConeGeometry o LatheGeometry per il profilo affusolato esterno, con un secondo Lathe/Cone interno piu' piccolo per la parete interna; lo spazio tra i due e' la cavita'.",
+    "location": "corpo principale / guscio esterno e parete interna coassiale (l'intera struttura del dispositivo)"
+   },
+   {
+    "partId": "em-emitters",
+    "formDescription": "Serie di emettitori a microonde / generatori di campo elettromagnetico (25) montati come piccoli elementi/antenne distribuiti lungo le pareti della cavita'. Three.js: piccoli CylinderGeometry o BoxGeometry low-poly disposti radialmente/anularmente (array circolare) sulla superficie della cavita'.",
+    "location": "distribuiti sul perimetro interno della cavita' risonante, lungo le pareti (anello di emettitori)"
+   },
+   {
+    "partId": "gas-layer",
+    "formDescription": "Strato di gas (20) che riempie la cavita' anulare tra parete interna ed esterna, eccitato/polarizzato a plasma. Three.js: guscio sottile semitrasparente (mesh Lathe/Torus con material trasparente emissivo) che riempie l'intercapedine; eventuale alone esterno (35) come SphereGeometry/ellissoide trasparente attorno al craft per il vacuum plasma polarizzato.",
+    "location": "intercapedine anulare interna alla cavita' (gas) e sottile alone sferico-ellissoidale attorno al corpo (vacuum plasma)"
+   },
+   {
+    "partId": "power",
+    "formDescription": "Sorgente di alimentazione/eccitazione ad alta energia non resa in dettaglio nelle figure (alimenta emettitori e vibrazione). Inferita come nucleo/modulo centrale. Three.js: CylinderGeometry o SphereGeometry centrale compatta nell'asse del corpo, con material emissivo.",
+    "location": "interno, nucleo centrale lungo l'asse del corpo conico (base/centro)"
+   },
+   {
+    "partId": "control",
+    "formDescription": "Sistema di controllo della vibrazione delle pareti e della modulazione EM (30), schematico nelle figure. Three.js: piccolo BoxGeometry/modulo low-poly accoppiato alle pareti, o anello sottile di attuatori vicino alla base.",
+    "location": "interno, accoppiato alle pareti della cavita' (sorgente di vibrazione) presso la base del corpo"
+   }
+  ],
+  "faithfulNotes": "1) Profilo esterno conico/affusolato a silhouette triangolare-delta: usare ConeGeometry o meglio LatheGeometry per un profilo curvo affusolato. 2) Doppia parete concentrica con cavita' anulare interna: secondo guscio coassiale (Lathe/Cone) piu' piccolo, gap = cavita'. 3) Strato di gas/plasma nell'intercapedine + alone esterno: mesh trasparenti/emissive (Torus/Sphere) per gas (20) e vacuum field (35). 4) Anello di emettitori EM distribuiti radialmente: array circolare di piccoli cilindri/box. Le figure sono SCHEMATICHE: la forma esterna precisa e' interpretativa.",
+  "confidence": "medium"
+ },
+ {
+  "patentId": "US20170025935A1",
+  "title": "Electromagnetic Field Generator (Pais / US Navy) - guscio carico rotante e vibrante",
+  "iconicReference": "Guscio sferico/disco di Pais (Pais \"EM Field Generator\", non un cono). Variante disco = silhouette tipo UFO/disco con spike; variante sferica = sfera cava su supporto",
+  "silhouette": "disc",
+  "overallProportions": "Tre configurazioni nelle figure: SFERA cava (FIG 1-2, space-based), EMISFERO/cupola (FIG 3, sea-based) e DISCO schiacciato lenticolare (FIG 4, land-based). La forma piu iconica/orizzontale e' il disco lenticolare largo e basso; emisfero e disco hanno una punta/spike acuta sporgente. Tutte sono gusci cavi rotanti attorno a un asse, montati su una struttura di supporto interna.",
+  "components": [
+   {
+    "partId": "cavity",
+    "formDescription": "Guscio cavo esterno - la 'resonant cavity' formata da una parete esterna carica e una parete interna isolata (doppio guscio concentrico). Nelle figure e' resa in sezione come sfera cava / cupola emisferica / disco lenticolare cavo. Three.js: SphereGeometry per la variante sferica; per il disco usare LatheGeometry o due SphereGeometry schiacciate (scale.y bassa) per ottenere la lente; doppia parete = due gusci concentrici (outer + inner). Reference numerals 100/105/110 (shell) e pareti cavita.",
+    "location": "involucro esterno / corpo principale del dispositivo, intera superficie che racchiude l'interno"
+   },
+   {
+    "partId": "coils",
+    "formDescription": "Mappato agli emettitori a microonde / avvolgimenti che eccitano la cavita risonante e al motore elettrico che fa ruotare il guscio (la shape interna richiesta 'em-coils'). Resi come anelli/avvolgimenti elettromagnetici disposti attorno all'asse di rotazione interno e lungo la parete della cavita. Three.js: TorusGeometry concentrici attorno all'asse, o TubeGeometry su curva elicoidale lungo la parete interna del guscio; piccoli BoxGeometry per gli emettitori distribuiti sulla parete.",
+    "location": "interno, attorno all'asse di rotazione e lungo la parete interna della cavita risonante"
+   },
+   {
+    "partId": "piezo",
+    "formDescription": "Materiale ceramico ferroelettrico policristallino (PZT - titanato zirconato di piombo) polarizzato, EMBEDDED nelle pareti del guscio, che vibra ad alta frequenza. Forma: strato/inserti sottili distribuiti nella parete del guscio (non un blocco singolo), modellabili come piccole pastiglie/dischi piatti o come un sottile strato sulla superficie. Three.js: tanti CylinderGeometry schiacciati (dischi) o un sottile guscio offset (SphereGeometry/LatheGeometry con leggero spessore) integrato nella parete.",
+    "location": "incorporato nelle pareti del guscio (perimetro strutturale del corpo)"
+   },
+   {
+    "partId": "gas",
+    "formDescription": "Volume di gas che riempie l'interno del guscio, pressurizzato a ~20 bar (esafluoruro di zolfo SF6, o miscele azoto/CO2). Nessuna forma solida: e' il volume interno cavo. Three.js: geometria interna che ricalca il guscio (Sphere/Lathe ridotta) con MeshBasicMaterial trasparente, bassa opacita, leggermente emissivo per suggerire il gas pressurizzato/ionizzato.",
+    "location": "interno della cavita, volume racchiuso dalle pareti del guscio"
+   },
+   {
+    "partId": "hv",
+    "formDescription": "Catena di alimentazione ad alta tensione: generatore elettrostatico tipo Pelletron (200) che carica il guscio, alimentato da reattore a letto di sfere (300) + generatore termoelettrico (400) + motore elettrico (500). Resa come gruppo di moduli interni squadrati/cilindrici montati sulla struttura di supporto centrale, piu lo SPIKE/punta acuta (125) sporgente dal guscio (emisfero/disco) che ionizza l'aria via stress elettrostatico. Three.js: BoxGeometry e CylinderGeometry per i moduli interni; ConeGeometry sottile e appuntito per lo spike; CylinderGeometry sottili per conduttori/cavi.",
+    "location": "moduli interni sulla struttura di supporto centrale; spike sporgente dal vertice del guscio (esterno)"
+   }
+  ],
+  "faithfulNotes": "1) ATTENZIONE: non e' un cono - le figure mostrano GUSCI CAVI in tre forme (sfera FIG1-2, emisfero FIG3, disco lenticolare FIG4). Per fedelta scegliere il disco lenticolare (silhouette UFO) o la sfera, resi cavi (doppio guscio: parete esterna carica + parete interna isolata). Usare SphereGeometry / LatheGeometry, NON ConeGeometry pieno. 2) Lo SPIKE acuto sporgente (ref 125) sulle varianti emisfero/disco e' un dettaglio distintivo - ConeGeometry sottile. 3) Il guscio RUOTA attorno a un asse ed e' montato su una struttura di supporto interna con cuscinetti (101/102/103) - rendere l'asse e il telaio interno. 4) Doppia parete concentrica per la cavita risonante e PZT incorporato nello spessore della parete. Le figure sono viste in sezione e schematiche: confidence medium perche' la richiesta presupponeva geometrie (cono/bobine/noble gas) che il brevetto solo in parte conferma (gas si' = SF6, bobine = emettitori microonde/motore).",
+  "confidence": "medium"
+ },
+ {
+  "patentId": "US20170313446A1",
+  "title": "Craft Using an Inertial Mass Reduction Device (Salvatore Pais, US Navy) - craft triangolare/delta con cavita risonante e naso a tronco di cono",
+  "iconicReference": "TR-3B (triangolo nero) per la silhouette generale; appartiene alla famiglia dei \"Navy UFO patents\" di Salvatore Cezar Pais. Le figure sono schematiche: la rivendicazione ammette esplicitamente sia configurazione triangolare/delta-wing (lenticolare) sia conica. Per i partId richiesti si adotta la lettura triangle-craft.",
+  "silhouette": "triangle-flat (craft a corpo triangolare/delta, lenticolare e relativamente piatto, con naso a tronco di cono rotante). La shape interna 'triangle-craft' e' fedele al testo del brevetto.",
+  "overallProportions": "Corpo triangolare/delta piatto e largo, bilateralmente simmetrico: la porzione di coda (22) e' speculare alla porzione anteriore (21). Apice/naso anteriore con frustum o cono (25) che ruota attorno al proprio asse. Spessore ridotto rispetto all'apertura: profilo basso e schiacciato (delta/lenticolare). Tre vertici principali dove si concentrano gli array di emettitori.",
+  "components": [
+   {
+    "partId": "hull",
+    "formDescription": "Parete esterna della cavita risonante (outer resonant cavity wall, ref. 100), elettricamente carica, che forma il guscio triangolare/delta lenticolare piatto. Profilo a prisma triangolare basso con bordi affusolati (delta). Three.js: ExtrudeGeometry da una Shape triangolare con bevel, oppure CylinderGeometry a 3 lati (radialSegments:3) schiacciata su Y; faccette low-poly per i bordi.",
+    "location": "guscio/corpo principale esterno, perimetro triangolare-delta del dispositivo"
+   },
+   {
+    "partId": "vertex-emitters",
+    "formDescription": "Array di emettitori a microonde / antenne (microwave emitters, ref. 300) annegati lungo le pareti della cavita, concentrati ai tre vertici e lungo i bordi superiore e inferiore della porzione anteriore e di coda. Three.js: piccole BoxGeometry o ConeGeometry a pannello/SphereGeometry disposte ai 3 vertici e ripetute lungo i bordi (InstancedMesh), con materiale emissivo.",
+    "location": "tre vertici del triangolo e lungo i bordi (top/bottom) delle porzioni anteriore 21 e di coda 22"
+   },
+   {
+    "partId": "core-cavity",
+    "formDescription": "Cavita risonante anulare (resonant cavity, ref. 150) compresa tra parete esterna (100) e parete interna isolata (inner resonant cavity wall, ref. 200); condotto/anello cavo riempito di gas nobile (xenon) che entra in plasma. Three.js: differenza tra due forme triangolari/delta concentriche (guscio anulare), oppure TorusGeometry deformato a triangolo (anello interno) con materiale trasparente/emissivo per il gas.",
+    "location": "interno del corpo, anello cavo tra parete esterna ed interna, attorno ai compartimenti centrali"
+   },
+   {
+    "partId": "generator",
+    "formDescription": "Sistema power plant + generatore di campo EM (ref. 56), ovvero il generatore di campo elettromagnetico/microonde che alimenta gli emettitori (rimanda al sub-brevetto EM field generator con shell e ceramica piezoelettrica). Reso come nucleo compatto centrale. Three.js: CylinderGeometry o SphereGeometry centrale (eventualmente con bobine TubeGeometry elicoidali) alloggiato nel volume interno schermato.",
+    "location": "interno centrale del corpo, nel vano power plant racchiuso dalla gabbia di Faraday"
+   },
+   {
+    "partId": "dome",
+    "formDescription": "Frustum o cono rotante (ref. 25) sulla porzione anteriore/naso (21): elemento conico tronco che ruota attorno al proprio asse; funge da cupola/naso prominente. Faceta speculare anche in coda. Three.js: ConeGeometry o CylinderGeometry tronco-conica (radiusTop<radiusBottom) montata sul vertice anteriore, eventualmente animata in rotazione.",
+    "location": "vertice anteriore (naso) del craft, frustum/cono 25 sulla leading portion (e speculare sulla coda)"
+   }
+  ],
+  "faithfulNotes": "1) Silhouette TRIANGOLARE/DELTA PIATTA bilateralmente simmetrica (coda speculare al fronte): usare ExtrudeGeometry di una Shape triangolare con bevel o CylinderGeometry(radialSegments:3) schiacciata. 2) Doppia parete = CAVITA RISONANTE ANULARE: due gusci triangolari concentrici con vuoto/gas tra essi (materiale emissivo per il plasma di xenon). 3) FRUSTUM/CONO ROTANTE sul naso (ref.25): ConeGeometry tronca al vertice anteriore. 4) ARRAY DI EMETTITORI a microonde ai vertici e lungo i bordi: InstancedMesh di piccoli pannelli emissivi. Le figure sono schematiche, quindi proporzioni indicative.",
+  "confidence": "medium"
+ },
+ {
+  "patentId": "GB1479450A",
+  "title": "Thrust producing devices - dispositivo a dischi rotanti inclinati su asse centrale (propulsione inerziale, inventore E.J.C. Rickman)",
+  "iconicReference": "Dispositivo di propulsione giroscopica anni '70 tipo \"spinning inclined gyro\" (famiglia Sandy Kidd / Eric Laithwaite): coppia di dischi-volano controrotanti su bracci inclinati attorno a un albero verticale. NON un TR-3B/F-117 ne un cono di Pais.",
+  "silhouette": "gyro-rotor",
+  "overallProportions": "Apparato a simmetria assiale attorno a un albero verticale centrale. Dai bracci radiali sporgono lateralmente due (o piu) dischi piatti inclinati a V, montati in opposizione. L'ingombro e a \"girandola/mulinello\": altezza media data dall'albero, larghezza dominata dai dischi che si protendono ai lati. Silhouette tipo doppio disco inclinato su perno verticale.",
+  "components": [
+   {
+    "partId": "flywheel",
+    "formDescription": "Disco metallico piatto rotante (componenti 4 e 7 del brevetto): cilindro molto schiacciato / disco pieno con bordo netto, forato al centro per il sub-asse. Sono presenti in coppia, inclinati in direzioni opposte. Three.js: CylinderGeometry con height piccola e radius grande (radiusTop=radiusBottom), oppure CircleGeometry estrusa; mozzo centrale = piccolo CylinderGeometry coassiale.",
+    "location": "laterale/perimetrale: due dischi sporgono ai lati dell'albero centrale, montati sulle estremita dei sub-assi inclinati"
+   },
+   {
+    "partId": "gimbal",
+    "formDescription": "Sub-asse/perno inclinato (componenti 3 e 6): NON un anello cardanico classico ma un alberino corto inclinato che porta il disco e ne consente la rotazione propria; i due sub-assi sono inclinati in direzioni opposte rispetto all'albero principale formando una V. Three.js: CylinderGeometry sottile e allungato, ruotato (rotation.z) di un angolo per dare l'inclinazione a V; due istanze speculari.",
+    "location": "interno/intermedio: collega ciascun braccio al rispettivo disco, inclinato rispetto all'asse verticale"
+   },
+   {
+    "partId": "arm",
+    "formDescription": "Braccio di supporto radiale (componente 2): barra/prisma allungato fissato all'albero centrale che si protende verso l'esterno per reggere il sub-asse inclinato e il disco. In coppia, opposti a 180 gradi. Three.js: BoxGeometry allungato (prisma rettangolare) oppure CylinderGeometry orizzontale; coppia simmetrica radiale.",
+    "location": "perimetro mediano: si estendono radialmente dall'albero centrale verso i dischi"
+   },
+   {
+    "partId": "motor",
+    "formDescription": "Mezzo di azionamento (non dettagliato nelle figure ma richiesto: fa ruotare albero e dischi alla stessa velocita angolare): rappresentabile come motore cilindrico tozzo alla base dell'albero con eventuale albero/trasmissione. Three.js: CylinderGeometry corto e largo (cassa) + CylinderGeometry sottile (albero di uscita) coassiali all'asse verticale.",
+    "location": "base: alla base dell'albero centrale, aziona la rotazione dell'intero gruppo"
+   },
+   {
+    "partId": "frame",
+    "formDescription": "Telaio/albero portante centrale (componente 1, asse rotante principale) con base di ancoraggio: asta verticale come elemento strutturale primario su una piastra/supporto inferiore. Three.js: CylinderGeometry verticale sottile (albero 1) + BoxGeometry o CylinderGeometry schiacciato (base/piastra) per la stabilita.",
+    "location": "asse centrale e base: nucleo verticale attorno a cui ruota tutto, ancorato alla base inferiore"
+   }
+  ],
+  "faithfulNotes": "1) Elemento chiave: l'INCLINAZIONE OPPOSTA dei due dischi (sub-assi 3 e 6 inclinati in direzioni opposte rispetto all'albero 1) - modellare i due dischi a V, non paralleli ne complanari (usare rotation.z speculare). 2) Simmetria assiale a girandola attorno all'albero verticale centrale (1): usare un Group per ogni braccio+sub-asse+disco e clonarlo ruotato di 180 gradi. 3) I dischi sono volani PIATTI e pieni (Cylinder schiacciato), non sfere ne tori. 4) Gerarchia di rotazione: albero centrale (spin verticale) -> bracci -> sub-asse inclinato (spin proprio del disco), stessa velocita angolare. ATTENZIONE: le figure sono schematiche e il brevetto e classificato come 'alleged perpetua mobilia' (F03G7/125); il 'motor' non e dettagliato graficamente ed e inferito.",
+  "confidence": "medium"
+ },
+ {
+  "patentId": "US5929732",
+  "title": "Apparatus and method for amplifying a magnetic beam (Bushman / Lockheed Martin)",
+  "iconicReference": "Nessun velivolo iconico. Il riferimento corretto e una croce 3D / configurazione assi cartesiani di magneti cilindrici (tipo modello molecolare o gimbal a tre assi ortogonali), NON un cono di Pais o un TR-3B. Visivamente: cinque pile di dischi cilindrici disposti lungo gli assi X, Y, Z attorno a un centro comune, con un fascio che esce lungo l'asse X.",
+  "silhouette": "beam-cylinder",
+  "overallProportions": "Assemblaggio compatto a croce 3D centrato su un punto comune. Quattro magneti cilindrici brevi formano due coppie ortogonali nel piano di focalizzazione (assi Y e Z) lasciando uno spazio centrale (alignment path); un quinto magnete cilindrico non opposto giace lungo l'asse X e proietta il fascio perpendicolare al piano. Proporzione singolo magnete circa 1:1 / 1.5:1 (disco-cilindro tozzo). Ingombro globale quasi cubico/sferico, con il fascio (linea/cono di flusso) che si estende molto in lungo su un solo lato.",
+  "components": [
+   {
+    "partId": "emitter",
+    "formDescription": "Magnete cilindrico non opposto (rif. 10), neodimio, forma di cilindro tozzo/disco con foro assiale passante. E la sorgente del fascio 'monopolo': polo simile (sud) diretto verso il centro lungo l'asse X. Three.js: CylinderGeometry (radiusTop=radiusBottom) forato, oppure CylinderGeometry combinato con un piccolo foro centrale; faccia frontale con materiale emissivo per indicare il polo emittente.",
+    "location": "lungo l'asse X (alignment axis), arretrato rispetto al centro; il polo affaccia verso l'alignment path centrale"
+   },
+   {
+    "partId": "coil-array",
+    "formDescription": "Bobina/e di rame (rif. 60 e 80) avvolte attorno a un magnete - solenoide elicoidale attorno al cilindro (FIG 3: attorno al magnete non opposto 10; FIG 2: nel percorso del fascio). Forma di tubo a fasce/elica. Three.js: TubeGeometry su una curva elicoidale attorno al cilindro, oppure stack di TorusGeometry ripetuti lungo l'asse del magnete.",
+    "location": "avvolta attorno al magnete emettitore (asse X) e/o disposta nel percorso del fascio davanti al centro"
+   },
+   {
+    "partId": "focuser",
+    "formDescription": "Assieme di focalizzazione (rif. 45) = quattro magneti cilindrici (21,23 su asse Y; 31,33 su asse Z) disposti come due coppie opposte ortogonali, ciascuno con polo simile rivolto al centro geometrico. Formano una croce/incrocio nel piano di focalizzazione che comprime il flusso. Three.js: quattro CylinderGeometry forati orientati a coppie lungo Y e Z, ruotati 90 gradi, distanziati dal centro per lasciare il gap; uniti da Box/Cylinder centrale opzionale.",
+    "location": "piano di focalizzazione attorno al centro geometrico (assi Y e Z), che circonda l'alignment path"
+   },
+   {
+    "partId": "aperture",
+    "formDescription": "Alignment path (rif. 45/15): lo spazio centrale vuoto dove gli interspazi delle coppie opposte coincidono - apertura/gap quadrangolare-circolare al centro della croce da cui esce il fascio perpendicolare al piano. Anche i fori assiali (rif. 50) dei magneti fungono da aperture. Three.js: lo spazio negato tra i quattro cilindri (un piccolo BoxGeometry/CylinderGeometry vuoto come segnaposto del gap) e RingGeometry per i fori dei magneti; un cono/raggio luminoso (ConeGeometry sottile o Line/CylinderGeometry emissivo) che rappresenta il fascio uscente.",
+    "location": "centro geometrico dell'assieme, sull'asse X dove il fascio attraversa ed esce dal piano di focalizzazione"
+   },
+   {
+    "partId": "power",
+    "formDescription": "Sorgente di eccitazione: bulloni non ferrici (rif. 51) che attraversano i fori 50 e si intersecano al centro (struttura di fissaggio), piu il generatore AC (rif. 85) / capacitore sbilanciato (rif. 65) / voltmetro (rif. 66) della versione pulsata-rilevamento. Three.js: aste sottili (CylinderGeometry) lungo gli assi per i bulloni; un piccolo BoxGeometry esterno come scatola del generatore AC con cavi (TubeGeometry) verso la bobina.",
+    "location": "bulloni: lungo i tre assi attraverso il centro; generatore/elettronica: scatola esterna collegata via cavo alla bobina"
+   }
+  ],
+  "faithfulNotes": "1) La forma chiave NON e un cono ne un barile: e una croce 3D ortogonale di cinque cilindri (4 nel piano + 1 lungo l'asse del fascio) con un gap centrale - usare assi condivisi X/Y/Z e CylinderGeometry forati. 2) Ogni magnete e un cilindro tozzo con FORO assiale passante (rif. 50) - modellare il foro (CylinderGeometry forato o ExtrudeGeometry con buco) perche e visibile e i bulloni lo attraversano. 3) Poli simili affacciati al centro: il senso fisico e la compressione/respinta del flusso verso un punto - rendere il gap centrale e il fascio emergente (ConeGeometry sottile o cilindro emissivo lungo +X) come elemento iconico. 4) Asimmetria del fascio: il flusso esce molto lungo da UN solo lato del piano (5-7 piedi nel brevetto) - il raggio deve essere sproporzionatamente lungo rispetto al corpo compatto.",
+  "confidence": "medium"
+ },
+ {
+  "patentId": "US5797563",
+  "title": "Sistema per aumentare l'efficienza aerodinamica e idrodinamica di un veicolo in movimento (riduzione drag via microonde + plasma + campo magnetico su aereo a getto convenzionale)",
+  "iconicReference": "Aereo a getto convenzionale (configurazione fusoliera + ali a freccia + impennaggio a coda, tipo caccia/transatmosferico) con sistema microonde-plasma; concettualmente affine al \"plasma stealth/drag reduction\" e alla mitologia TR-3B, ma la silhouette nelle figure e quella di un velivolo classico, NON un disco o triangolo",
+  "silhouette": "winged-body",
+  "overallProportions": "Velivolo convenzionale: fusoliera cilindrica affusolata orizzontale con muso a cono, ali a profilo alare montate lateralmente, impennaggio di coda (stabilizzatore verticale + orizzontali). Rapporto lunghezza>>apertura tipico di un jet. Le figure chiave (FIG 2, 3, 7A/7B) mostrano sezione d'ala, linee di campo magnetico e viste in pianta dall'alto e di lato del velivolo con fasci di microonde irradiati in avanti. Molte figure sono schematiche (grafici, schemi di gyrotron, sezioni), non viste 3D del corpo.",
+  "components": [
+   {
+    "partId": "body",
+    "formDescription": "Fusoliera di aereo convenzionale: cilindro affusolato orizzontale con muso a cono anteriore e coda rastremata; al suo interno waveguide riempite di azoto, gyrotron (tubi cilindrici trasversali) montati nei motori turbofan e antenne Cassegrain/inverse-Cassegrain. Three.js: CylinderGeometry/CapsuleGeometry per la fusoliera + ConeGeometry per il muso; gyrotron come piccoli CylinderGeometry interni; motori come CylinderGeometry sotto le ali.",
+    "location": "asse centrale del velivolo (fusoliera orizzontale), con componenti interni nei motori e nei condotti"
+   },
+   {
+    "partId": "flow-system",
+    "formDescription": "Sistema attivo NON meccanico: generatori di microonde (gyrotron a onda continua) + radome/antenne che irradiano potenza EM verso l'esterno per riscaldare e ionizzare l'aria creando una 'bolla d'aria calda rarefatta' (plasma) attorno al velivolo, piu sottosistema magnetico (bobine di filo avvolto e lastre magnetiche nelle ali) che genera linee di campo laterali per deviare gli ioni dalle superfici. Geometria: cupole/dischi dei radome (semisfere), bobine toroidali/avvolte, fasci di microonde come coni che si proiettano davanti e attorno al velivolo. Three.js: SphereGeometry (mezza) per radome, TorusGeometry per le bobine, ConeGeometry semitrasparente/additivo per i fasci e l'alone di plasma, ShaderMaterial emissivo per la bolla ionizzata.",
+    "location": "diffuso: radome ai bordi d'attacco/uscita di ali e fusoliera, bobine dentro le ali, gyrotron nei motori; il plasma avvolge l'intero perimetro esterno"
+   },
+   {
+    "partId": "leading-edge",
+    "formDescription": "Bordo d'attacco delle ali (e bordi anteriori dell'impennaggio) dotato di radome/aperture per la trasmissione delle microonde in avanti. Geometricamente: spigolo arrotondato dell'ala con piccole cupole/finestre di radome. Three.js: bordo anteriore raccordato (CapsuleGeometry/cilindro stretto) lungo l'apertura + piccoli SphereGeometry per i radome.",
+    "location": "margine anteriore di ciascuna ala e dei piani di coda, lungo l'apertura"
+   },
+   {
+    "partId": "control-surfaces",
+    "formDescription": "Superfici di controllo convenzionali del velivolo: ali a profilo alare, impennaggio verticale (deriva) e orizzontale (stabilizzatori); le ali ospitano le bobine magnetiche. Geometricamente: lastre/profili sottili rastremati e una pinna verticale triangolare. Three.js: ExtrudeGeometry di un profilo alare per le ali, BoxGeometry sottili/trapezoidali per stabilizzatori, prisma triangolare per la deriva.",
+    "location": "ali laterali a meta/poppa fusoliera e gruppo di coda (deriva verticale + piani orizzontali)"
+   },
+   {
+    "partId": "trailing-edge",
+    "formDescription": "Bordo d'uscita delle ali con array di radome piu ampi (radiazione irradiata anche all'indietro/verso l'esterno dal bordo d'uscita). Geometricamente: spigolo affilato posteriore dell'ala con file di aperture/cupole radome piu larghe rispetto al bordo d'attacco. Three.js: spigolo cuspidato della Shape del profilo + InstancedMesh di piccole semisfere/box per gli array di radome.",
+    "location": "margine posteriore di ciascuna ala (e bordi d'uscita dei piani di coda), lungo l'apertura"
+   }
+  ],
+  "faithfulNotes": "1) NON e un lifting-body ne un disco: la silhouette nelle figure e un aereo a getto convenzionale (fusoliera + ali + coda) - modellare con CylinderGeometry/ConeGeometry (fusoliera/muso) + ExtrudeGeometry airfoil (ali) + prisma triangolare (deriva). 2) La firma del brevetto e il sistema microonde-plasma: aggiungere radome (semisfere) ai bordi d'attacco/uscita e un alone/bolla di plasma (cono o guscio emissivo additivo) che avvolge il velivolo - questo lo rende riconoscibile. 3) Sottosistema magnetico: bobine toroidali (TorusGeometry) nelle ali e linee di campo laterali (FIG 2/3) - opzionali ma fedeli. 4) Gyrotron cilindrici nei motori turbofan sotto/nelle ali (CylinderGeometry). Attenzione: molte figure sono diagrammi (grafici di attenuazione, schemi di gyrotron, sezioni di campo), non viste del corpo, quindi la forma 3D va in parte inferita dalle viste in pianta FIG 7A/7B.",
+  "confidence": "medium"
+ },
+ {
+  "patentId": "US11027816",
+  "title": "Air-Buoyant Structures and Vehicles (veicolo a galleggiamento sotto vuoto, scocca toroidale)",
+  "iconicReference": "UFO a disco/anello (flying saucer toroidale) - concettualmente come un pallone aerostatico rovesciato (scocca evacuata invece che gas caldo); NON e il cono di Pais",
+  "silhouette": "toroid",
+  "overallProportions": "Toro cavo orizzontale (forma a ciambella/anello) ad asse verticale, schiacciato: diametro esterno grande rispetto allo spessore del tubo. Il veicolo principale (FIG 2A) e un anello largo e basso con un payload centrale sospeso nel foro. Esistono varianti alternative: sfera, cilindro orizzontale, pill (capsula), tubo piegato.",
+  "components": [
+   {
+    "partId": "lift-structure",
+    "formDescription": "Scocca cava toroidale (shell 210) che racchiude una cavita a vuoto spinto: e' il corpo galleggiante (la spinta nasce dal vuoto interno, non da gas). Forma: toro a parete sottile, cavo. Three.js: THREE.TorusGeometry per la forma esterna; per il vuoto interno usare un secondo TorusGeometry concentrico leggermente piu piccolo (doppia parete) o materiale semitrasparente con cutaway.",
+    "location": "corpo principale, anello perimetrale ad asse verticale"
+   },
+   {
+    "partId": "upper-surface",
+    "formDescription": "Superficie superiore liscia e curva del toro su cui sono montati i pannelli solari (230). Forma: calotta anulare convessa (meta superiore del tubo del toro). Three.js: sfruttare la meta superiore del TorusGeometry; aggiungere pannelli come sottili BoxGeometry/PlaneGeometry piatti disposti radialmente sull'arco superiore.",
+    "location": "dorso/lato superiore dell'anello toroidale"
+   },
+   {
+    "partId": "intakes",
+    "formDescription": "Pompe da vuoto (220) con valvole (222) che evacuano/regolano la cavita per controllare la buoyancy: funzionalmente sono le 'prese' del sistema. Forma: piccoli blocchi cilindrici/scatolari con bocchettoni valvola sporgenti. Three.js: array di CylinderGeometry (corpo pompa) + piccoli CylinderGeometry/SphereGeometry (valvole) montati sulla scocca.",
+    "location": "distribuiti sulla scocca del toro, tipicamente lato inferiore/interno"
+   },
+   {
+    "partId": "propulsion",
+    "formDescription": "Eliche (propellers 250) per il movimento orizzontale, su supporti (260). Forma: mozzo cilindrico con 2-4 pale piatte sottili. Three.js: CylinderGeometry sottile per il mozzo + BoxGeometry affusolati (o pale piatte) come pale; montati su bracci CylinderGeometry attorno al perimetro del toro.",
+    "location": "perimetro esterno dell'anello, montate su supporti radiali"
+   },
+   {
+    "partId": "frame",
+    "formDescription": "Sistema di supporti (260) e fili (240) che collegano la scocca al payload centrale (270, con circuiteria/antenna). Forma: raggi/tiranti sottili che vanno dall'anello al modulo centrale appeso nel foro del toro; payload come piccolo cilindro o scatola con antenna a stelo. Three.js: CylinderGeometry molto sottili (raggi/fili) + un BoxGeometry o CylinderGeometry centrale (payload) + un sottile CylinderGeometry verticale (antenna).",
+    "location": "raggera interna che collega l'anello al payload sospeso nel centro del foro"
+   }
+  ],
+  "faithfulNotes": "1) E' un TORO CAVO orizzontale ad asse verticale (TorusGeometry), NON un cono: la spinta deriva da una cavita sotto VUOTO (come un dirigibile che galleggia col vuoto). 2) Parete sottile cava: rendere doppia parete o cutaway per mostrare la cavita interna. 3) Payload centrale sospeso nel foro del toro tramite raggi/fili (raggera) - tratto distintivo da catturare. 4) Dettagli esterni: pannelli solari sull'arco superiore + eliche su bracci al perimetro + pompe/valvole sulla scocca. Varianti previste dalle figure: sfera (SphereGeometry), cilindro orizzontale (CylinderGeometry), pill/capsula (cilindro + 2 emisferi), tubo piegato (TorusKnot/TubeGeometry).",
+  "confidence": "high"
+ },
+ {
+  "patentId": "US20060102795A1",
+  "title": "Aeromobile a propulsione al plasma a fusione (Gochnour) - velivolo lenticolare con anello di pale",
+  "iconicReference": "UFO/flying saucer lenticolare classico (disco volante a doppio scafo con anello equatoriale di pale); affine ai \"Adamski saucer\", NON il cono di Pais",
+  "silhouette": "lens",
+  "overallProportions": "Corpo lenticolare assialsimmetrico: di profilo (FIG.1) ha forma a lente/disco schiacciato (due calotte emisferiche unite, scafo superiore + scafo inferiore), molto piu largo che alto (rapporto diametro:altezza ~3-4:1). Dall'alto e dal basso (FIG.2/FIG.3) e perfettamente circolare. Asse di simmetria verticale. Anello equatoriale di pale che sporge radialmente lungo tutto il perimetro. Sul tetto svetta un cono/piramide centrale con elettrodo a sfera.",
+  "components": [
+   {
+    "partId": "plasma-chamber",
+    "formDescription": "Volume interno lenticolare/discoidale racchiuso dai due scafi emisferici (top hull + bottom hull) dove si forma il plasma; cavita a lente centrata sull'asse, con albero centrale verticale e bobina di induzione (FIG.5). Three.js: due SphereGeometry schiacciate (scaleY ridotto) unite, o LatheGeometry del profilo lenticolare; albero centrale CylinderGeometry sull'asse Y.",
+    "location": "interno, volume discoidale centrale tra scafo superiore e inferiore, lungo l'asse"
+   },
+   {
+    "partId": "electrodes",
+    "formDescription": "Elettrodi di uscita multipli montati sul tetto che erogano particelle cariche (protoni/elettroni alternati), piu un cono/piramide colonnare centrale sormontato da un elettrodo a sfera di vetro (FIG.11A/11B). Three.js: ConeGeometry (piramide a radialSegments bassi) centrale + SphereGeometry per la sfera all'apice; piccoli CylinderGeometry distribuiti radialmente sul tetto per gli elettrodi di uscita.",
+    "location": "apice/tetto dello scafo superiore (cono centrale + elettrodi distribuiti)"
+   },
+   {
+    "partId": "injectors",
+    "formDescription": "Sistema di elettrolisi/iniezione: colonne con nucleo ferromagnetico collegate a barili che producono ioni (B-11, idrogeno) immessi nella camera; condotti/cannoni al plasma radiali (radial plasma gun, FIG.9). Three.js: CylinderGeometry verticali (colonne) + CylinderGeometry sottili radiali (plasma gun) disposti a raggiera attorno all'asse.",
+    "location": "interno, colonne attorno all'albero centrale e bocche radiali verso il perimetro"
+   },
+   {
+    "partId": "field-shield",
+    "formDescription": "Scafo ferromagnetico esterno (acciaio al cromo / lega magnesio-alluminio) che si magnetizza come un elettromagnete e fa da schermatura/contenimento del campo; guscio lenticolare liscio a doppia calotta. Around l'anello si formano campi magnetici circolari e vortici a imbuto. Three.js: guscio LatheGeometry o due SphereGeometry schiacciate; il campo come TorusGeometry attorno all'equatore.",
+    "location": "perimetro/scocca esterna lenticolare (doppia calotta) avvolgente tutto il corpo"
+   },
+   {
+    "partId": "nozzle",
+    "formDescription": "Anello anulare di pale (annular bladed ring) con ~32 pale che cinge l'equatore del disco, funge da propulsione/ailerons ed espelle/orienta i vortici di plasma a imbuto sopra e sotto; tra le pale ci sono ugelli (nozzles). Three.js: TorusGeometry per l'anello + ~32 BoxGeometry/cuneo distribuiti radialmente come pale; piccoli CylinderGeometry conici come ugelli tra le pale.",
+    "location": "perimetro equatoriale del disco (anello di pale sporgente) + ugelli tra le pale"
+   }
+  ],
+  "faithfulNotes": "1) Silhouette LENTICOLARE non conica: profilo a lente/disco schiacciato (FIG.1) e pianta circolare (FIG.2/3) - usare LatheGeometry del profilo a lente o due semisfere appiattite (scaleY). 2) Anello equatoriale di pale: TorusGeometry + ~32 pale clonate radialmente lungo il perimetro - elemento visivo dominante. 3) Cono/piramide centrale sul tetto con sfera (ConeGeometry + SphereGeometry all'apice) - unico elemento sporgente verticale. 4) Simmetria assiale completa attorno all'asse Y: tutti i sottocomponenti (elettrodi, iniettori, ugelli) distribuiti su cerchi concentrici.",
+  "confidence": "medium"
+ },
+ {
+  "patentId": "US20060145019A1",
+  "title": "Triangular Spacecraft (J.Q. St. Clair) - velivolo triangolare a propulsione elettrostatica/elettromagnetica",
+  "iconicReference": "TR-3B (il classico \"triangolo nero\" a tre angoli); famiglia brevetti John Quincy St. Clair",
+  "silhouette": "triangle-flat (hull a triangolo equilatero piatto, planform delta, spessore basso, angoli con spigoli verticali netti)",
+  "overallProportions": "Triangolo equilatero piatto e largo, orientamento orizzontale (planform). Spessore ridotto rispetto al lato. Tre angoli con spigoli verticali netti (lamiere di rame che si incontrano). Antenne a fessura lungo i tre lati; antenna parabolica e tre emisferi sul fondo. Figure prevalentemente schematiche (FIG 4 e' un grafico 2D del campo, FIG 2/3 diagrammi di carica), solo FIG 1 e' una vista prospettica reale del velivolo.",
+  "components": [
+   {
+    "partId": "hull",
+    "formDescription": "Hull a triangolo equilatero PIATTO con spessore basso e tre lati su cui corrono array di antenne a fessura rettangolari. Three.js: ExtrudeGeometry da una Shape triangolare (bevel leggero sugli spigoli); per low-poly CylinderGeometry radialSegments=3 con height piccola. I lati portano slot rettangolari (sottrazione di BoxGeometry o texture di fessure).",
+    "location": "corpo centrale, piano orizzontale dell'intero dispositivo"
+   },
+   {
+    "partId": "corner-electrodes",
+    "formDescription": "Agli apici NON sfere ma coppie di piastre conduttrici di rame piane che si incontrano formando uno spigolo verticale netto (linea di carica). Due angoli posteriori a +V, angolo anteriore a -V. Three.js: per ogni vertice due BoxGeometry sottili e verticali angolate a V (oppure un prisma verticale stretto) che materializzano lo spigolo carico.",
+    "location": "i tre apici/vertici del triangolo, spigoli verticali"
+   },
+   {
+    "partId": "top-dome",
+    "formDescription": "Il testo del brevetto NON descrive una cupola sul dorso superiore. Mappatura inferita: gli unici elementi emisferici sono i tre 'motion control hemisphere' (D) posti sul fondo agli angoli. Reso fedele = emisfero. Three.js: SphereGeometry con thetaLength=PI/2; se serve un singolo elemento centrale superiore e' un'aggiunta non supportata dalle figure (bassa fedelta').",
+    "location": "INFERITO: emisferi sulla faccia inferiore ai tre angoli; nessun dome centrale superiore nelle figure"
+   },
+   {
+    "partId": "central-ring",
+    "formDescription": "Elemento circolare centrale = antenna parabolica (E) centrata sul fondo dell'hull. Three.js: shallow paraboloid (LatheGeometry di una parabola) oppure RingGeometry/TorusGeometry sottile piatta come anello del riflettore, centrata sull'asse verticale baricentrico.",
+    "location": "centro della faccia inferiore (sotto-pancia), asse verticale baricentrico"
+   },
+   {
+    "partId": "hv-supply",
+    "formDescription": "Generatore elettrostatico ad alta tensione (tipo Van de Graaff) che carica i tre angoli a +V/+V/-V; posizione non specificata nelle figure, alloggiato internamente. Three.js: BoxGeometry o CylinderGeometry compatto nascosto al centro dell'hull, con conduttori verso i tre vertici.",
+    "location": "interno dell'hull (non rappresentato esplicitamente nelle figure), nucleo centrale con collegamenti agli apici"
+   }
+  ],
+  "faithfulNotes": "1) Planform triangolo equilatero PIATTO con spessore << lato: ExtrudeGeometry da Shape triangolare (leggero bevel). 2) Angoli = spigoli verticali netti formati da due piastre di rame, NON sfere: prismi/box verticali sottili ai vertici. 3) Lati con array di antenne a fessura rettangolari (slot lungo i tre bordi): scanalature o BoxGeometry sottratte. 4) Sul FONDO: antenna parabolica centrale (paraboloide/Lathe) + tre emisferi agli angoli (SphereGeometry thetaLength=PI/2). Attenzione: nessuna cupola superiore nelle figure originali.",
+  "confidence": "medium"
+ },
+ {
+  "patentId": "US5250950",
+  "title": "Stealth (low-observable) vehicle / aircraft with faceted radar-cross-section-reducing airframe",
+  "iconicReference": "F-117 Nighthawk (faceted stealth aircraft); same low-observable design language as Have Blue / early-1990s RCS-reduction airframes",
+  "silhouette": "faceted-aircraft (winged-body, low-poly faceted stealth airframe)",
+  "overallProportions": "Elongato e basso: corpo orizzontale affusolato (rapporto lunghezza:larghezza circa 2.5:1, altezza schiacciata), profilo a freccia. Muso a cuneo sfaccettato, parte posteriore con superfici inclinate verso ugelli piatti. Ali a delta/trapezio integrate nel corpo (blended), bordi rettilinei e paralleli. Orientamento longitudinale (asse di volo X), simmetria bilaterale.",
+  "components": [
+   {
+    "partId": "faceted-body",
+    "formDescription": "Fusoliera principale costruita interamente da faccette planari (low-poly): un cuneo sfaccettato per il muso, un corpo centrale a sezione poligonale schiacciata (pentagono/esagono irregolare) e una coda a faccette inclinate. Nessuna superficie curva continua. In Three.js: combinare PolyhedronGeometry / ConvexGeometry custom, oppure BoxGeometry + ExtrudeGeometry sfaccettati con flatShading=true; il muso come ConeGeometry a poche facce (radialSegments=4) tagliato/inclinato.",
+    "location": "interno/corpo centrale - struttura primaria longitudinale dell'intero dispositivo"
+   },
+   {
+    "partId": "ram-coating",
+    "formDescription": "Strato sottile aderente (radar-absorbing material) che riveste tutte le faccette esterne del corpo: non cambia la geometria, e' un guscio offset di pochi mm sopra la mesh sfaccettata. Forma = stessa silhouette del faceted-body, leggermente ingrossata. In Three.js: stesso mesh del corpo con MeshStandardMaterial scuro opaco (roughness alta ~0.9, metalness bassa, colore near-black), oppure un secondo mesh scalato 1.01x; nessuna primitiva nuova, e' un materiale/skin.",
+    "location": "perimetro/superficie esterna - rivestimento su tutte le faccette"
+   },
+   {
+    "partId": "shielded-intakes",
+    "formDescription": "Prese d'aria piatte e rettangolari schermate da griglie/mesh planari, ricoltate e parzialmente nascoste sotto labbra sfaccettate (per occultare le pale del compressore al radar). Forma = aperture rettangolari poco profonde con copertura a griglia inclinata. In Three.js: PlaneGeometry o BoxGeometry sottile per la bocca della presa + un grid/mesh (alpha-mapped plane o pochi BoxGeometry sottili) come schermatura, inclinata rispetto alla normale.",
+    "location": "dorso/laterali anteriori - integrate sopra o ai lati del corpo, dietro il muso"
+   },
+   {
+    "partId": "low-sig-nozzles",
+    "formDescription": "Ugelli di scarico a bassa segnatura: bocche larghe, piatte e schiacciate (slot rettangolare 2D anziche' cerchio), per appiattire la firma IR/radar. Forma = fessure orizzontali rettangolari con bordi a pettine/dentellati. In Three.js: BoxGeometry molto schiacciato (height << width) per la slot, eventualmente con bordo a denti (ExtrudeGeometry con profilo a sega); evitare CylinderGeometry circolare classico.",
+    "location": "base/posteriore - sul retro del corpo, scarico assiale"
+   },
+   {
+    "partId": "aligned-edges",
+    "formDescription": "Bordi rettilinei (leading/trailing edge delle ali, bordi delle prese e dei portelli) tutti allineati a un numero ridotto di angoli paralleli, per concentrare i ritorni radar in poche direzioni (edge alignment / planform alignment). Forma = spigoli netti, segmenti retti paralleli a coppie. In Three.js: linee/spigoli evidenziati con EdgesGeometry sul mesh sfaccettato; geometricamente sono i bordi delle ali a delta create con ExtrudeGeometry/Shape a profilo trapezoidale netto.",
+    "location": "perimetro - bordi alari e tutti gli spigoli del planform, allineati per direzione"
+   }
+  ],
+  "faithfulNotes": "Per essere fedeli: (1) TUTTO sfaccettato, niente curve - usare flatShading=true ovunque e mesh low-poly (PolyhedronGeometry/ConvexGeometry o BoxGeometry uniti). (2) Edge alignment: i bordi alari e dei portelli devono condividere pochi angoli paralleli - costruire le ali con ExtrudeGeometry da uno Shape trapezoidale netto e riusare gli stessi angoli. (3) Aperture appiattite: prese e ugelli sono slot rettangolari schiacciati (BoxGeometry height<<width), non cilindri/cerchi. (4) Skin RAM scura: MeshStandardMaterial near-black, roughness ~0.9, come guscio offset. ATTENZIONE: figure non verificabili (vedi confidence).",
+  "confidence": "low"
+ },
+ {
+  "patentId": "US20210309394A1",
+  "title": "Anti-gravity drive (apparatus a masse propellabili vincolate per modifica di traiettoria orbitale)",
+  "iconicReference": "",
+  "silhouette": "beam-cylinder",
+  "overallProportions": "ATTENZIONE: mismatch reale. Le figure di questo brevetto NON mostrano un reattore a bobine ('em-coils'). Il brevetto si intitola 'Anti-gravity drive' e descrive un apparato MECCANICO lineare/assiale: un gruppo payload centrale (mozzo con puleggia e cuscinetto) da cui partono, lungo un unico asse longitudinale orizzontale, due masse propellabili simmetriche estese verso l'esterno tramite cavi/avvolgitori (reel) o strutture telescopiche/a forbice (scissor-lift). Proporzione: barra/manubrio molto allungata (lunghezza >> diametro, circa 4:1 o piu quando le masse sono estese), con un corpo centrale compatto e due masse alle estremita. Orientamento orizzontale, aspetto a 'manubrio/dumbbell' o ad antenna telescopica, non a velivolo.",
+  "components": [
+   {
+    "partId": "thrust-ring",
+    "formDescription": "Nessun thrust-ring nelle figure. Mappatura inferita: l'elemento anulare reale piu vicino e la PULEGGIA/CORONA DI CUSCINETTO (bearing race) del gruppo payload centrale (FIG.9) attorno cui passano i cavi. Forma: anello/toro piatto coassiale all'asse. Three.js: TorusGeometry (o CylinderGeometry sottile cavo) montata sul mozzo centrale.",
+    "location": "interno/centro — mozzo del payload assembly centrale"
+   },
+   {
+    "partId": "sc-coils",
+    "formDescription": "Nessuna bobina superconduttrice nelle figure (lo shape 'em-coils' atteso NON corrisponde a questo brevetto). Mappatura inferita: i gruppi AVVOLGITORE (reel assemblies) che gestiscono i cavi su ciascun lato sono gli unici elementi avvolti/cilindrici. Forma: due rocchetti cilindrici con flange (tipo bobina di cavo). Three.js: due CylinderGeometry con due dischi-flangia (CircleGeometry/CylinderGeometry sottili) per lato.",
+    "location": "fianchi del payload centrale, uno per lato lungo l'asse"
+   },
+   {
+    "partId": "field-cavity",
+    "formDescription": "Nessuna cavita risonante di campo nelle figure. Mappatura inferita: il volume centrale del payload assembly (l'alloggiamento/hub che ospita carico e meccanismi) funge da 'cavita' strutturale. Forma: corpo cilindrico o a scatola compatto cavo al centro. Three.js: CylinderGeometry o BoxGeometry chiuso per l'housing centrale.",
+    "location": "interno — corpo/hub centrale dell'apparato"
+   },
+   {
+    "partId": "cryo",
+    "formDescription": "Nessun sistema criogenico nelle figure (assente del tutto). Mappatura inferita di ripiego: il 'tail force absorber assembly' (assorbitore di forze in coda) e l'unico sottosistema ausiliario distinto; in alternativa il guscio/struttura esterna del payload. Forma: modulo compatto in coda (cilindro o cono tronco smorzatore) oppure guscio esterno cilindrico. Three.js: CylinderGeometry corto o ConeGeometry tronca alla coda.",
+    "location": "posteriore — coda dell'apparato (tail force absorber)"
+   },
+   {
+    "partId": "control",
+    "formDescription": "Mappatura inferita: il MASS DIRECTING MECHANISM (meccanismo di direzionamento delle masse) + le due MASSE PROPELLABILI estese e i bracci telescopici/a forbice (FIG.7-8). Sono le due masse alle estremita con i meccanismi di separazione/ritrazione che 'controllano' la traiettoria. Forma: due masse terminali (sfere o box) su bracci telescopici o struttura a forbice. Three.js: due SphereGeometry/BoxGeometry alle estremita + bracci con BoxGeometry telescopici annidati (o catena di segmenti per lo scissor-lift).",
+    "location": "estremita assiali — le due masse propellabili e i loro bracci/meccanismi"
+   }
+  ],
+  "faithfulNotes": "1) IMPORTANTE: il modello deve essere un apparato MECCANICO a 'manubrio/telescopio', NON un reattore a bobine. Lo shape atteso 'em-coils' non corrisponde a US20210309394A1 (quel concetto appartiene ai brevetti Pais PCFD tipo US20190295733A1, distinti). 2) Asse longitudinale unico orizzontale con corpo centrale compatto (hub payload) e due masse simmetriche estese alle estremita — usare un gruppo centrale (Cylinder/Box) + due masse terminali. 3) Bracci estensibili: o telescopici (BoxGeometry annidati) o a forbice/scissor-lift (catena di segmenti incrociati) come da FIG.7-8. 4) Cavi/avvolgitori: linee sottili (Line/TubeGeometry) tra hub e masse, con rocchetti cilindrici. Catturare la simmetria bilaterale e l'allungamento estremo quando le masse sono estese.",
+  "confidence": "low"
+ }
+]
