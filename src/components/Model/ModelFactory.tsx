@@ -1,4 +1,4 @@
-import { useGLTF } from "@react-three/drei";
+import { Clone, useGLTF } from "@react-three/drei";
 
 import type { Patent, Shape } from "../../data/patents";
 
@@ -26,7 +26,10 @@ const SHAPE_MODELS: Record<Shape, ProceduralModel> = {
 
 function GltfModel({ url }: { url: string }) {
   const { scene } = useGLTF(url);
-  return <primitive object={scene.clone()} />;
+  // drei <Clone> manages the cloned graph's lifecycle (dispose of unique
+  // resources) without corrupting the shared geometry/material cache from
+  // useGLTF — unlike an inline scene.clone() passed to <primitive>.
+  return <Clone object={scene} />;
 }
 
 export function ModelFactory({ patent }: { patent: Patent }) {

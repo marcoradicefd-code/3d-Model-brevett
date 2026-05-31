@@ -13,7 +13,8 @@ import { Hotspot } from '../Hotspot/Hotspot';
  * Responsibilities (do not reimplement in model components):
  *  - tags the mesh with userData = { partId, name, description } (used by Hotspots
  *    and camera focus to locate the part);
- *  - hover  -> accent emissive + `cursor: pointer` + signals the tooltip;
+ *  - hover  -> `cursor: pointer` + reveals the tooltip (no accent emissive:
+ *    the accent emissive is reserved for the selected state only);
  *  - click  -> selects/deselects the part in the store;
  *  - when another part is selected, this part dims (opacity) to focus attention;
  *  - exploded view -> animates along `explodeDir`;
@@ -106,7 +107,10 @@ export function SelectablePart({
     mesh.position.y = THREE.MathUtils.damp(mesh.position.y, ty, DAMP.position, dt);
     mesh.position.z = THREE.MathUtils.damp(mesh.position.z, tz, DAMP.position, dt);
 
-    const targetEmissive = isSelected ? 1.1 : hovered ? 0.6 : 0;
+    // Accent emissive carries the SELECTION state only (teal = "this is
+    // selected"), not diffuse hover styling. Hover feedback is conveyed by the
+    // cursor + tooltip instead, so the accent stays meaningful.
+    const targetEmissive = isSelected ? 1.1 : 0;
     const targetOpacity = dimmed ? 0.16 : 1;
     mat.emissiveIntensity = THREE.MathUtils.damp(
       mat.emissiveIntensity,
@@ -115,6 +119,16 @@ export function SelectablePart({
       dt,
     );
     mat.opacity = THREE.MathUtils.damp(mat.opacity, targetOpacity, DAMP.material, dt);
+
+    // Keep the material in the (cheaper) opaque pass while it is at rest at full
+    // opacity; only enable blending during a dim/undim transition. Flipping the
+    // flag imperatively (vs. a declarative `transparent={dimmed}`) avoids a
+    // one-frame opaque pop mid-fade and only recompiles on the few state changes.
+    const needsBlend = targetOpacity < 1 || mat.opacity < 0.999;
+    if (mat.transparent !== needsBlend) {
+      mat.transparent = needsBlend;
+      mat.needsUpdate = true;
+    }
 
     const settled =
       Math.abs(mesh.position.x - tx) < 1e-3 &&
@@ -154,21 +168,28 @@ export function SelectablePart({
         roughness={roughness}
         flatShading={flatShading}
         wireframe={wireframe}
-        transparent
-        opacity={1}
       />
-      <Html center distanceFactor={10} zIndexRange={[40, 0]}>
-        {hovered ? (
-          <PartTooltip label={name} />
-        ) : (
-          <Hotspot
-            number={index}
-            selected={isSelected}
-            dimmed={dimmed}
-            onSelect={() => selectPart(isSelected ? null : partId)}
-          />
-        )}
-      </Html>
+      {(hovered || !dimmed) && (
+        <Html center distanceFactor={10} zIndexRange={[40, 0]} occlude>
+          <div className="relative grid place-items-center">
+            <Hotspot
+              number={index}
+              selected={isSelected}
+              dimmed={dimmed}
+              onSelect={() => selectPart(isSelected ? null : partId)}
+            />
+            <div
+              className={[
+                'pointer-events-none absolute bottom-full transition-opacity duration-150',
+                hovered ? 'opacity-100' : 'opacity-0',
+              ].join(' ')}
+              aria-hidden={!hovered}
+            >
+              <PartTooltip label={name} />
+            </div>
+          </div>
+        </Html>
+      )}
     </mesh>
   );
 }
