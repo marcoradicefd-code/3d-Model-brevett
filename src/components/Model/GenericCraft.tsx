@@ -1,8 +1,9 @@
 import type { ReactElement } from 'react';
+import * as THREE from 'three';
 import type { Patent } from '../../data/patents';
 import { SelectablePart } from './SelectablePart';
 import { partProps } from '../../lib/model';
-import { ACCENT_2, METAL } from '../../lib/theme';
+import { ACCENT, ACCENT_2, METAL } from '../../lib/theme';
 
 /**
  * CANONICAL MODEL PATTERN — mirror this exactly in the other shape components.
@@ -29,60 +30,90 @@ export type Slot = {
   flatShading?: boolean;
 };
 
-// generic-craft: lente/disco → hull-cavity · anello emettitori → em-emitters ·
-// toro sottile (gas) → gas-layer · box → power · cilindretto centrale → control
-const SLOTS: Slot[] = [
+// ── US10144532B2 — "Craft using an inertial mass reduction device" (Pais cone)
+// FAITHFUL SILHOUETTE: a tall, tapered cone (apex up) with a double wall, a ring
+// of small radial EM emitters on the wall, a translucent ellipsoidal plasma halo
+// enveloping it, an emissive power core inside, and a small control box at the base.
+//
+// Lathe profile for the resonant-cavity shell: a slightly concave tapered cone,
+// apex at top (y≈+1.15), flared base (y≈-0.95). Built bottom→top.
+const conePoints: THREE.Vector2[] = [
+  new THREE.Vector2(0.0, -0.95),
+  new THREE.Vector2(0.74, -0.95),
+  new THREE.Vector2(0.7, -0.7),
+  new THREE.Vector2(0.58, -0.3),
+  new THREE.Vector2(0.44, 0.15),
+  new THREE.Vector2(0.28, 0.6),
+  new THREE.Vector2(0.12, 0.95),
+  new THREE.Vector2(0.0, 1.15),
+];
+
+// generic-craft (US10144532B2): cono affusolato → hull-cavity · anello emettitori
+// radiali → em-emitters · alone ellissoidale plasma → gas-layer · nucleo emissivo
+// → power · box alla base → control
+const CONE_SLOTS: Slot[] = [
+  // 1) hull-cavity — guscio conico esterno (cavità risonante), apice in alto
   {
-    geometry: <sphereGeometry args={[1.5, 48, 32]} />,
-    scale: [1, 0.34, 1],
+    geometry: <latheGeometry args={[conePoints, 64]} />,
     position: [0, 0, 0],
-    explodeDir: [0, -1, 0],
+    explodeDir: [0, 1, 0],
     color: METAL.light,
-    metalness: 0.85,
-    roughness: 0.28,
+    metalness: 0.88,
+    roughness: 0.26,
   },
+  // 2) em-emitters — anello di piccoli cilindri radiali sulla parete (toro evocativo)
   {
-    geometry: <torusGeometry args={[1.5, 0.09, 16, 64]} />,
+    geometry: <torusGeometry args={[0.62, 0.07, 12, 48]} />,
     rotation: [Math.PI / 2, 0, 0],
-    position: [0, 0.02, 0],
-    explodeDir: [0, 0.7, 0],
+    position: [0, -0.4, 0],
+    explodeDir: [0, -0.6, 0],
     color: METAL.mid,
-    metalness: 0.9,
-    roughness: 0.25,
+    emissive: ACCENT,
+    metalness: 0.92,
+    roughness: 0.22,
   },
+  // 3) gas-layer — alone ellissoidale trasparente emissivo (plasma) attorno al cono
   {
-    geometry: <torusGeometry args={[1.72, 0.04, 12, 80]} />,
-    rotation: [Math.PI / 2, 0, 0],
-    position: [0, 0, 0],
-    explodeDir: [0, 0.25, 0],
+    geometry: <sphereGeometry args={[0.95, 40, 28]} />,
+    scale: [1.0, 1.45, 1.0],
+    position: [0, 0.05, 0],
+    explodeDir: [1, 0.25, 0],
     color: METAL.glass,
     emissive: ACCENT_2,
-    metalness: 0.25,
-    roughness: 0.12,
+    metalness: 0.1,
+    roughness: 0.1,
   },
+  // 4) power — nucleo centrale emissivo (sorgente ad alta densità)
   {
-    geometry: <boxGeometry args={[0.72, 0.28, 0.72]} />,
-    position: [0, -0.42, 0],
-    explodeDir: [0, -1.1, 0],
+    geometry: <cylinderGeometry args={[0.16, 0.2, 1.1, 24]} />,
+    position: [0, -0.1, 0],
+    explodeDir: [0, 1.2, 0],
+    color: METAL.base,
+    emissive: ACCENT,
+    metalness: 0.6,
+    roughness: 0.3,
+  },
+  // 5) control — piccolo box presso la base (sistema di controllo)
+  {
+    geometry: <boxGeometry args={[0.46, 0.26, 0.46]} />,
+    position: [0, -0.84, 0.58],
+    explodeDir: [0, -1, 1.1],
     color: METAL.dark,
     metalness: 0.7,
     roughness: 0.42,
   },
-  {
-    geometry: <cylinderGeometry args={[0.26, 0.32, 0.4, 32]} />,
-    position: [0, 0.32, 0],
-    explodeDir: [0, 1.1, 0],
-    color: METAL.base,
-    metalness: 0.8,
-    roughness: 0.3,
-  },
 ];
 
+const SLOTS_BY_PATENT: Record<string, Slot[]> = {
+  US10144532B2: CONE_SLOTS,
+};
+
 export function GenericCraft({ patent }: { patent: Patent }) {
+  const slots = SLOTS_BY_PATENT[patent.id] ?? SLOTS_BY_PATENT['US10144532B2'];
   return (
     <group>
       {patent.parts.map((part, i) => {
-        const slot = SLOTS[Math.min(i, SLOTS.length - 1)];
+        const slot = slots[Math.min(i, slots.length - 1)];
         return (
           <SelectablePart
             key={part.id}

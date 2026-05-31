@@ -4,57 +4,86 @@ import { SelectablePart } from './SelectablePart';
 import { partProps } from '../../lib/model';
 import { METAL } from '../../lib/theme';
 
-// gyro-rotor: volano (disco spesso) → flywheel · anello cardanico → gimbal ·
-// barra → arm · cilindretto → motor · base → frame
-const SLOTS: Slot[] = [
-  {
-    geometry: <cylinderGeometry args={[1.1, 1.1, 0.35, 48]} />,
-    position: [0, 0.2, 0],
-    explodeDir: [0, 1, 0],
-    color: METAL.light,
-    metalness: 0.85,
-    roughness: 0.25,
-  },
-  {
-    geometry: <torusGeometry args={[1.38, 0.07, 16, 64]} />,
-    rotation: [Math.PI / 2, 0, 0],
-    position: [0, 0.2, 0],
-    explodeDir: [0, 0.4, 0],
-    color: METAL.mid,
-    metalness: 0.9,
-    roughness: 0.22,
-  },
-  {
-    geometry: <boxGeometry args={[2.5, 0.13, 0.2]} />,
-    position: [0, -0.05, 0],
-    explodeDir: [0, 0, 1.2],
-    color: METAL.base,
-    metalness: 0.75,
-    roughness: 0.32,
-  },
-  {
-    geometry: <cylinderGeometry args={[0.28, 0.28, 0.6, 24]} />,
-    position: [0, -0.55, 0],
-    explodeDir: [0, -1, 0],
-    color: METAL.dark,
-    metalness: 0.7,
-    roughness: 0.4,
-  },
-  {
-    geometry: <boxGeometry args={[1.6, 0.18, 1.6]} />,
-    position: [0, -0.95, 0],
-    explodeDir: [0, -1.2, 0],
-    color: METAL.darker,
-    metalness: 0.6,
-    roughness: 0.4,
-  },
-];
+/**
+ * GB1479450A — "Thrust producing devices" (gyro a dischi inclinati, famiglia
+ * Sandy Kidd / Laithwaite). Silhouette gyro-rotor "a girandola": albero
+ * verticale centrale su base, dal quale sporge lateralmente un braccio radiale
+ * che porta un sub-asse INCLINATO a V con un volano piatto in punta; il motore
+ * tozzo siede alla base dell'albero. Aspetto meccanico-industriale, simmetria
+ * assiale attorno all'asse verticale. Niente sci-fi.
+ *
+ * Ogni mesh = una parte cliccabile (contratto SelectablePart). I componenti
+ * "in coppia" del brevetto (due dischi/bracci/sub-assi opposti a 180°) sono
+ * resi da una singola istanza evocativa, secondo il pattern del progetto.
+ *
+ * Ordine dataset: flywheel · gimbal · arm · motor · frame.
+ */
+
+const TILT = 0.5; // inclinazione a V del sub-asse e del disco (rad)
+
+const SLOTS_BY_PATENT: Record<string, Slot[]> = {
+  GB1479450A: [
+    // 1) flywheel — volano PIATTO e pieno: cilindro molto schiacciato, in punta
+    //    al sub-asse inclinato, sporgente lateralmente (componenti 4/7).
+    {
+      geometry: <cylinderGeometry args={[0.62, 0.62, 0.16, 48]} />,
+      position: [1.18, 0.45, 0],
+      rotation: [0, 0, Math.PI / 2 - TILT], // faccia del disco inclinata a V
+      explodeDir: [1.3, 0.5, 0],
+      color: METAL.light,
+      metalness: 0.9,
+      roughness: 0.22,
+    },
+    // 2) gimbal — sub-asse/perno corto INCLINATO che regge il disco e ne
+    //    consente lo spin proprio (componenti 3/6): cilindretto sottile a V.
+    {
+      geometry: <cylinderGeometry args={[0.07, 0.07, 0.75, 20]} />,
+      position: [0.78, 0.3, 0],
+      rotation: [0, 0, Math.PI / 2 - TILT],
+      explodeDir: [0.9, 0.4, 0],
+      color: METAL.mid,
+      metalness: 0.85,
+      roughness: 0.3,
+    },
+    // 3) arm — braccio radiale che dall'albero centrale si protende verso il
+    //    disco (componente 2): prisma orizzontale allungato.
+    {
+      geometry: <boxGeometry args={[1.0, 0.12, 0.18]} />,
+      position: [0.5, 0.18, 0],
+      explodeDir: [0.6, 0, 0],
+      color: METAL.base,
+      metalness: 0.78,
+      roughness: 0.34,
+    },
+    // 4) motor — mezzo di azionamento: cassa cilindrica tozza coassiale alla
+    //    base dell'albero (inferito, non dettagliato nelle figure).
+    {
+      geometry: <cylinderGeometry args={[0.34, 0.4, 0.42, 28]} />,
+      position: [0, -0.58, 0],
+      explodeDir: [0, -1, 0],
+      color: METAL.dark,
+      metalness: 0.7,
+      roughness: 0.42,
+    },
+    // 5) frame — albero portante verticale (componente 1, asse rotante
+    //    principale): asta sottile come elemento strutturale primario.
+    {
+      geometry: <cylinderGeometry args={[0.1, 0.1, 1.5, 24]} />,
+      position: [0, 0.1, 0],
+      explodeDir: [0, 1.2, 0],
+      color: METAL.mid,
+      metalness: 0.8,
+      roughness: 0.3,
+    },
+  ],
+};
 
 export function GyroRotor({ patent }: { patent: Patent }) {
+  const slots = SLOTS_BY_PATENT[patent.id] ?? SLOTS_BY_PATENT['GB1479450A'];
   return (
     <group>
       {patent.parts.map((part, i) => {
-        const slot = SLOTS[Math.min(i, SLOTS.length - 1)];
+        const slot = slots[Math.min(i, slots.length - 1)];
         return (
           <SelectablePart
             key={part.id}
