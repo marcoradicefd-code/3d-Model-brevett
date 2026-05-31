@@ -20,7 +20,7 @@ export function Hotspot({ number, selected, dimmed, onSelect }: HotspotProps) {
       }}
       aria-label={`Seleziona parte ${number}`}
       className={[
-        'grid h-6 w-6 cursor-pointer place-items-center rounded-full border font-mono text-[11px] tabular transition-all duration-200',
+        'grid h-6 w-6 cursor-pointer place-items-center rounded-(--radius-pill) border font-mono text-[11px] tabular transition-all duration-200',
         selected
           ? 'scale-110 animate-pulse border-accent bg-accent text-bg-0 shadow-[0_0_16px_-2px_var(--color-accent)]'
           : 'border-accent/50 bg-bg-0/70 text-accent backdrop-blur-sm hover:bg-accent/20',

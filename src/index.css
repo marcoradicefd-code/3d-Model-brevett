@@ -3,7 +3,7 @@
 /*
   Patent Explorer — design tokens (APPENDICE A).
   Brief has priority on colors. Tailwind v4 @theme exposes these as utilities
-  (bg-bg-0, text-text-2, border-border, text-accent, font-display, rounded-card, ...).
+  (bg-bg-0, text-text-2, border-border, text-accent, font-display, rounded-(--radius-m), ...).
 */
 @theme {
   --color-bg-0: #0a0a0b;
@@ -14,16 +14,21 @@
   --color-border-strong: #34343f;
   --color-text-1: #f4f4f5;
   --color-text-2: #9a9aa5;
-  --color-text-3: #6b6b76;
+  --color-text-3: #8b8b96;
   --color-accent: #5eead4;
   --color-accent-2: #7c8cff;
 
-  --radius-card: 14px;
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
   --radius-pill: 9999px;
 
   --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Easing standard del MASTER §7 come default per tutte le transition-* nude. */
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
@@ -36,7 +41,7 @@
   --text-2: #9a9aa5;
   --accent: #5eead4;
   --accent-2: #7c8cff;
-  --radius: 14px;
+  --accent-glow: rgba(94, 234, 212, 0.35);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
   font-synthesis-weight: none;
@@ -73,11 +78,11 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Visible keyboard focus only (not on mouse click). */
+  /* Visible keyboard focus only (not on mouse click). Ring 1px + glow misurato (MASTER §5/§9). */
   :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-    border-radius: 6px;
+    outline: none;
+    box-shadow: 0 0 0 1px var(--accent), 0 0 12px var(--accent-glow);
+    border-radius: 8px;
   }
   :focus:not(:focus-visible) {
     outline: none;
@@ -86,6 +91,16 @@
 
 /* Slim, dark scrollbars. */
 @layer utilities {
+  /* Overline HUD (MASTER §3): 11px, tracking 0.14em, Inter 600 uppercase. */
+  .overline {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    letter-spacing: 0.14em;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-family: var(--font-sans);
+  }
+
   .scroll-thin {
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;

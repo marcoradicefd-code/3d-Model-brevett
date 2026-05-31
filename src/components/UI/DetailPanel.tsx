@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ExternalLink, MousePointerClick } from 'lucide-react';
 
 import { getPart, getPatent } from '../../data/patents';
@@ -7,6 +7,7 @@ import { useAppStore } from '../../store/useAppStore';
 export function DetailPanel() {
   const selectedPatentId = useAppStore((s) => s.selectedPatentId);
   const selectedPartId = useAppStore((s) => s.selectedPartId);
+  const reduceMotion = useReducedMotion();
 
   const patent = getPatent(selectedPatentId);
 
@@ -22,10 +23,15 @@ export function DetailPanel() {
     partsCount === 1 ? 'componente principale' : 'componenti principali'
   }; selezionane uno per la descrizione.`;
 
+  // Anima solo transform/opacity (MASTER §7); reduced-motion -> fade istantaneo.
+  const cardTransition = reduceMotion
+    ? { duration: 0 }
+    : { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const };
+
   return (
     <aside className="flex h-full flex-col gap-4 overflow-y-auto scroll-thin p-5">
       <header className="flex flex-col gap-2">
-        <span className="self-start rounded-pill border border-border px-2 py-0.5 text-[11px] uppercase text-text-3">
+        <span className="overline self-start rounded-(--radius-s) border border-border px-2 py-0.5 text-accent-2">
           {patent.category}
         </span>
 
@@ -53,13 +59,12 @@ export function DetailPanel() {
         {part ? (
           <motion.div
             key={`part-${part.id}`}
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: 'easeInOut' }}
-            className="overflow-hidden"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={cardTransition}
           >
-            <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4">
+            <div className="flex flex-col gap-2 rounded-(--radius-l) border border-border bg-surface p-4">
               <div className="flex items-baseline gap-2">
                 <span className="font-mono text-xs text-accent">{partNumber}</span>
                 <h3 className="font-display text-base leading-tight text-text-1">
@@ -74,22 +79,21 @@ export function DetailPanel() {
         ) : (
           <motion.div
             key="part-empty"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: 'easeInOut' }}
-            className="overflow-hidden"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={cardTransition}
           >
-            <div className="flex flex-col items-center gap-2 rounded-card border border-border bg-surface p-4 text-center">
+            <div className="flex flex-col items-center gap-2 rounded-(--radius-l) border border-border bg-surface p-4 text-center">
               <MousePointerClick
                 size={18}
                 className="text-text-3"
                 aria-hidden="true"
               />
-              <p className="text-sm text-text-3">
+              <p className="text-sm text-text-2">
                 Seleziona una parte del modello
               </p>
-              <p className="text-xs leading-relaxed text-text-3">
+              <p className="text-xs leading-relaxed text-text-2">
                 Clicca su un componente del modello 3D per leggerne la
                 descrizione.
               </p>

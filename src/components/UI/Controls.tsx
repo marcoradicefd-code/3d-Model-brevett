@@ -9,12 +9,12 @@ export function Controls() {
   const resetView = useAppStore((s) => s.resetView);
 
   const baseButton =
-    'h-9 w-9 grid place-items-center rounded-full cursor-pointer transition-all duration-200 ease-[var(--ease)]';
+    'h-9 w-9 grid place-items-center rounded-(--radius-pill) cursor-pointer transition-all duration-200 ease-[var(--ease)]';
   const inactiveButton = `${baseButton} text-text-2 hover:bg-surface`;
   const activeButton = `${baseButton} bg-accent/15 text-accent border border-accent/40`;
 
   return (
-    <div className="flex items-center gap-2 bg-bg-0/50 backdrop-blur border border-border rounded-pill px-2 py-1.5">
+    <div className="flex items-center gap-2 bg-bg-0/50 backdrop-blur border border-border rounded-(--radius-pill) px-2 py-1.5">
       <button
         type="button"
         onClick={resetView}
