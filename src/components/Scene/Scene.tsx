@@ -1,4 +1,5 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import {
   ContactShadows,
@@ -12,27 +13,29 @@ import {
   SMAA,
   Vignette,
 } from '@react-three/postprocessing';
-import { Perf } from 'r3f-perf';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { getPatent } from '../../data/patents';
 import { useAppStore } from '../../store/useAppStore';
-import { ACCENT, ACCENT_2, DAMP } from '../../lib/theme';
+import { ACCENT, DAMP } from '../../lib/theme';
 import { ModelFactory } from '../Model/ModelFactory';
+
+const DevPerf = import.meta.env.DEV
+  ? lazy(() => import('./DevPerf'))
+  : null;
 
 const DEFAULT_TARGET = new THREE.Vector3(0, 0, 0);
 const DEFAULT_DISTANCE = 5.7;
 const FOCUS_DISTANCE = 3.6;
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
-
 /** Brief scale/opacity intro when a model mounts (drives demand-mode frames). */
-function MountReveal({ children }: { children: React.ReactNode }) {
+function MountReveal({
+  children,
+  reduced,
+}: {
+  children: React.ReactNode;
+  reduced: boolean;
+}) {
   const groupRef = useRef<THREE.Group>(null!);
   const invalidate = useThree((s) => s.invalidate);
 
@@ -43,6 +46,10 @@ function MountReveal({ children }: { children: React.ReactNode }) {
   useFrame((_, rawDt) => {
     const group = groupRef.current;
     if (!group) return;
+    if (reduced) {
+      group.scale.setScalar(1);
+      return;
+    }
     const dt = Math.min(rawDt, 0.05);
     const s = THREE.MathUtils.damp(group.scale.x, 1, DAMP.material, dt);
     group.scale.setScalar(s);
@@ -50,7 +57,7 @@ function MountReveal({ children }: { children: React.ReactNode }) {
   });
 
   return (
-    <group ref={groupRef} scale={0.9}>
+    <group ref={groupRef} scale={reduced ? 1 : 0.9}>
       {children}
     </group>
   );
@@ -61,7 +68,7 @@ function MountReveal({ children }: { children: React.ReactNode }) {
  * part center and pulls the camera in to frame it; on deselect / reset it
  * returns to the default target and distance. Self-drives frames in demand mode.
  */
-function CameraRig() {
+function CameraRig({ reduced }: { reduced: boolean }) {
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
   const camera = useThree((s) => s.camera);
   const scene = useThree((s) => s.scene);
@@ -93,9 +100,23 @@ function CameraRig() {
 
   useFrame((_, rawDt) => {
     if (!controls) return;
-    const dt = Math.min(rawDt, 0.05);
 
     const tgt = controls.target as THREE.Vector3;
+
+    // Reduced motion: snap directly to the final framing, no damping.
+    if (reduced) {
+      tgt.copy(targetPos.current);
+      const dir = camera.position.clone().sub(tgt);
+      const curDist = dir.length();
+      if (curDist > 1e-4) {
+        dir.multiplyScalar(targetDist.current / curDist);
+        camera.position.copy(tgt).add(dir);
+      }
+      controls.update();
+      return;
+    }
+
+    const dt = Math.min(rawDt, 0.05);
     tgt.x = THREE.MathUtils.damp(tgt.x, targetPos.current.x, DAMP.camera, dt);
     tgt.y = THREE.MathUtils.damp(tgt.y, targetPos.current.y, DAMP.camera, dt);
     tgt.z = THREE.MathUtils.damp(tgt.z, targetPos.current.z, DAMP.camera, dt);
@@ -122,12 +143,26 @@ function CameraRig() {
 }
 
 export function Scene() {
-  const reduced = prefersReducedMotion();
+  // Reactive: honors a runtime toggle of the OS "reduce motion" setting.
+  const reduced = useReducedMotion() ?? false;
   const [autoRotate, setAutoRotate] = useState(!reduced);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const selectedPatentId = useAppStore((s) => s.selectedPatentId);
+  const selectPart = useAppStore((s) => s.selectPart);
   const patent = getPatent(selectedPatentId);
+
+  // When reduced motion turns on at runtime, stop auto-rotation and cancel any
+  // pending idle timer so the scene does not resume spinning.
+  useEffect(() => {
+    if (reduced) {
+      if (idleTimer.current) {
+        clearTimeout(idleTimer.current);
+        idleTimer.current = null;
+      }
+      setAutoRotate(false);
+    }
+  }, [reduced]);
 
   useEffect(() => {
     return () => {
@@ -142,18 +177,29 @@ export function Scene() {
       gl={{ antialias: false, powerPreference: 'high-performance' }}
       camera={{ position: [3.4, 2.2, 4.4], fov: 42, near: 0.1, far: 100 }}
       frameloop={autoRotate ? 'always' : 'demand'}
+      onPointerMissed={() => selectPart(null)}
     >
-      {import.meta.env.DEV && <Perf position="top-left" />}
+      {DevPerf && (
+        <Suspense fallback={null}>
+          <DevPerf />
+        </Suspense>
+      )}
 
       <ambientLight intensity={0.35} />
       <directionalLight
         castShadow
         position={[5, 8, 5]}
         intensity={1.1}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0004}
+        shadow-camera-near={1}
+        shadow-camera-far={20}
+        shadow-camera-left={-4}
+        shadow-camera-right={4}
+        shadow-camera-top={4}
+        shadow-camera-bottom={-4}
       />
-      <directionalLight position={[-6, 4, -5]} intensity={0.25} color={ACCENT_2} />
+      <directionalLight position={[-6, 4, -5]} intensity={0.25} />
 
       <Environment resolution={256}>
         <Lightformer
@@ -166,7 +212,7 @@ export function Scene() {
         />
         <Lightformer
           form="rect"
-          intensity={0.4}
+          intensity={0.3}
           color={ACCENT}
           position={[-5, 1, 2]}
           rotation={[0, Math.PI / 2, 0]}
@@ -175,7 +221,7 @@ export function Scene() {
         <Lightformer
           form="rect"
           intensity={0.4}
-          color={ACCENT_2}
+          color="#cfd3da"
           position={[5, 1, -2]}
           rotation={[0, -Math.PI / 2, 0]}
           scale={[6, 4, 1]}
@@ -183,21 +229,23 @@ export function Scene() {
       </Environment>
 
       <Suspense fallback={null}>
-        <MountReveal key={patent.id}>
+        <MountReveal key={patent.id} reduced={reduced}>
           <ModelFactory patent={patent} />
         </MountReveal>
       </Suspense>
 
       <ContactShadows
+        key={patent.id}
+        frames={1}
         position={[0, -1.25, 0]}
         opacity={0.5}
         scale={12}
         blur={2.6}
         far={4}
-        color="#000000"
+        color="#0a0a0b"
       />
 
-      <CameraRig />
+      <CameraRig reduced={reduced} />
 
       <OrbitControls
         makeDefault
@@ -221,9 +269,9 @@ export function Scene() {
         }}
       />
 
-      <EffectComposer>
-        <Bloom luminanceThreshold={0.85} intensity={0.6} mipmapBlur />
-        <Vignette eskil={false} offset={0.25} darkness={0.75} />
+      <EffectComposer multisampling={0}>
+        <Bloom luminanceThreshold={0.9} intensity={0.4} mipmapBlur />
+        <Vignette eskil={false} offset={0.25} darkness={0.3} />
         <SMAA />
       </EffectComposer>
     </Canvas>
