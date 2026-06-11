@@ -1,6 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowUpRight, Info, List, X } from 'lucide-react'
+import {
+  AnimatePresence,
+  motion,
+  useDragControls,
+  useReducedMotion,
+} from 'framer-motion'
+import { ArrowUpRight, ChevronLeft, ChevronRight, Info, List, X } from 'lucide-react'
 const Scene = lazy(() =>
   import('./components/Scene/Scene').then((m) => ({ default: m.Scene })),
 )
@@ -34,6 +39,7 @@ function App() {
 
   const reduceMotion = useReducedMotion()
   const [openSheet, setOpenSheet] = useState<SheetName>(null)
+  const sheetDrag = useDragControls()
 
   const appRef = useRef<HTMLDivElement | null>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
@@ -52,6 +58,7 @@ function App() {
         .from('[data-enter="list"]', { x: -22, opacity: 0 }, 0.18)
         .from('[data-enter="detail"]', { x: 22, opacity: 0 }, 0.26)
         .from('[data-enter="controls"]', { y: 18, opacity: 0 }, 0.34)
+        .from('[data-enter="bar"]', { y: 18, opacity: 0 }, 0.4)
     },
     { scope: appRef, dependencies: [reduceMotion] },
   )
@@ -228,11 +235,11 @@ function App() {
             <PatentList />
           </aside>
 
-          {/* CENTRO: caption hero in basso, sopra la toolbar */}
+          {/* CENTRO: caption hero in basso, sopra toolbar e barra mobile */}
           <main
             id="main-content"
             tabIndex={-1}
-            className="pointer-events-none flex min-w-0 flex-1 flex-col justify-end pb-20 pr-14 short:pb-16 lg:pr-0"
+            className="pointer-events-none flex min-w-0 flex-1 flex-col justify-end pb-[8.75rem] short:pb-[8.25rem] lg:pb-20"
           >
             <HeroTitle />
           </main>
@@ -249,33 +256,57 @@ function App() {
 
         <div
           data-enter="controls"
-          className="pointer-events-auto absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 lg:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]"
+          className="pointer-events-auto absolute bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 lg:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]"
         >
           <Controls />
         </div>
-      </div>
 
-      {/* Pulsanti flottanti (mobile / tablet) */}
-      <div
-        className="absolute bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-30 flex flex-col gap-3 lg:hidden"
-        inert={openSheet !== null}
-      >
-        <button
-          type="button"
-          aria-label="Mostra i dettagli della parte"
-          onClick={() => setOpenSheet('detail')}
-          className="glass-pill flex h-12 w-12 cursor-pointer items-center justify-center rounded-(--radius-m) text-text-1 transition-colors duration-200 hover:border-accent/40"
+        {/* Barra azioni mobile/tablet: entrata pannelli ben visibile (etichette,
+            non solo icone) + paginazione brevetti che su touch non ha tastiera */}
+        <div
+          data-enter="bar"
+          className="pointer-events-auto absolute inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
         >
-          <Info className="h-5 w-5" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          aria-label="Mostra l'elenco dei brevetti"
-          onClick={() => setOpenSheet('list')}
-          className="glass-pill flex h-12 w-12 cursor-pointer items-center justify-center rounded-(--radius-m) text-text-1 transition-colors duration-200 hover:border-accent/40 md:hidden"
-        >
-          <List className="h-5 w-5" aria-hidden="true" />
-        </button>
+          <div className="glass flex items-stretch gap-1 rounded-(--radius-l) p-1.5">
+            <button
+              type="button"
+              onClick={prevPatent}
+              aria-label="Brevetto precedente"
+              className="grid w-12 cursor-pointer place-items-center rounded-(--radius-m) text-text-2 transition-colors duration-200 [transition-timing-function:var(--ease)] hover:bg-surface hover:text-text-1 active:scale-95"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOpenSheet('list')}
+              aria-label="Apri l'elenco dei brevetti"
+              className="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-(--radius-m) text-sm font-medium text-text-1 transition-colors duration-200 [transition-timing-function:var(--ease)] hover:bg-surface active:scale-[0.98] md:hidden"
+            >
+              <List className="h-[18px] w-[18px] text-accent" aria-hidden="true" />
+              Brevetti
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOpenSheet('detail')}
+              aria-label="Apri i dettagli del brevetto"
+              className="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-(--radius-m) text-sm font-medium text-text-1 transition-colors duration-200 [transition-timing-function:var(--ease)] hover:bg-surface active:scale-[0.98]"
+            >
+              <Info className="h-[18px] w-[18px] text-accent" aria-hidden="true" />
+              Dettagli
+            </button>
+
+            <button
+              type="button"
+              onClick={nextPatent}
+              aria-label="Brevetto successivo"
+              className="grid w-12 cursor-pointer place-items-center rounded-(--radius-m) text-text-2 transition-colors duration-200 [transition-timing-function:var(--ease)] hover:bg-surface hover:text-text-1 active:scale-95"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Bottom sheet (mobile / tablet) */}
@@ -305,16 +336,36 @@ function App() {
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={sheetTransition}
+            drag="y"
+            dragControls={sheetDrag}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.55 }}
+            dragMomentum={false}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 90 || info.velocity.y > 600) closeSheet()
+            }}
           >
-            <div className="relative flex items-center justify-center px-4 pb-2 pt-3">
-              <div className="h-1.5 w-10 rounded-(--radius-pill) bg-text-3/50" aria-hidden="true" />
+            {/* Header trascinabile: swipe verso il basso per chiudere */}
+            <div
+              onPointerDown={(e) => sheetDrag.start(e)}
+              className="relative flex cursor-grab touch-none items-center justify-between gap-2 px-4 pb-2 pt-3 active:cursor-grabbing"
+            >
+              <div
+                className="absolute left-1/2 top-1.5 h-1.5 w-10 -translate-x-1/2 rounded-(--radius-pill) bg-text-3/50"
+                aria-hidden="true"
+              />
+              <span className="overline mt-1.5 text-text-2">
+                {openSheet === 'list' ? 'Brevetti' : 'Dettagli'}
+              </span>
               <button
                 type="button"
                 aria-label="Chiudi il pannello"
                 onClick={closeSheet}
-                className="absolute right-3 top-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-(--radius-m) text-text-2 transition-colors duration-200 hover:bg-bg-1 hover:text-text-1"
+                className="mt-1 flex h-9 cursor-pointer items-center gap-1.5 rounded-(--radius-pill) border border-(--hairline) bg-bg-0/40 px-3 text-sm text-text-1 transition-colors duration-200 hover:border-accent/40 hover:text-accent"
               >
-                <X className="h-5 w-5" aria-hidden="true" />
+                <X className="h-4 w-4" aria-hidden="true" />
+                Chiudi
               </button>
             </div>
 

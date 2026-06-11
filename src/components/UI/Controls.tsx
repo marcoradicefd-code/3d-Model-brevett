@@ -12,8 +12,9 @@ export function Controls() {
   const resetView = useAppStore((s) => s.resetView);
   const reduced = useReducedMotion() ?? false;
 
+  // Touch target 44px su mobile, 40px da lg in su (densità desktop).
   const baseButton =
-    'h-10 w-10 grid place-items-center rounded-(--radius-pill) cursor-pointer transition-all duration-200 ease-[var(--ease)]';
+    'h-11 w-11 lg:h-10 lg:w-10 grid place-items-center rounded-(--radius-pill) cursor-pointer transition-all duration-200 ease-[var(--ease)]';
   const inactiveButton = `${baseButton} text-text-2 hover:bg-surface hover:text-text-1`;
   const activeButton = `${baseButton} bg-accent/15 text-accent border border-accent/40`;
   const disabledButton = `${baseButton} cursor-not-allowed text-text-2 opacity-40`;
