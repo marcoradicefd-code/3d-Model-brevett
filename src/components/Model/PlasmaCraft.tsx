@@ -53,14 +53,18 @@ const HULL_PROFILE: THREE.Vector2[] = [
 const SLOTS_BY_PATENT: Record<string, Slot[]> = {
   US20060102795A1: [
     // 1 — plasma-chamber: volume lenticolare interno (camera a lente).
+    // Ghost emissivo: il plasma brilla attraverso lo scafo translucido,
+    // come nelle sezioni delle figure.
     {
       geometry: <latheGeometry args={[CHAMBER_PROFILE, 72]} />,
       position: [0, 0, 0],
       explodeDir: [0, -1, 0],
       color: METAL.glass,
       emissive: ACCENT_2,
-      metalness: 0.35,
-      roughness: 0.18,
+      metalness: 0.1,
+      roughness: 0.35,
+      ghost: 0.75,
+      motion: { pulse: { amp: 0.22, period: 2.4 } },
     },
     // 2 — electrodes: cono/piramide centrale sul tetto + sfera all'apice.
     {
@@ -72,6 +76,7 @@ const SLOTS_BY_PATENT: Record<string, Slot[]> = {
       roughness: 0.24,
     },
     // 3 — injectors: corona di cannoni al plasma radiali sul tetto.
+    //     In azione: la corona sfaccettata controruota (iniezione radiale).
     {
       geometry: <torusGeometry args={[0.62, 0.07, 6, 24]} />,
       rotation: [Math.PI / 2, 0, 0],
@@ -80,19 +85,28 @@ const SLOTS_BY_PATENT: Record<string, Slot[]> = {
       color: METAL.base,
       metalness: 0.82,
       roughness: 0.34,
+      flatShading: true,
+      motion: { spin: { axis: [0, 0, 1], speed: -0.45 } },
     },
-    // 4 — field-shield: scafo lenticolare ferromagnetico esterno (doppia calotta).
+    // 4 — field-shield: scafo lenticolare ferromagnetico esterno (doppia
+    // calotta) reso in CUTAWAY translucido, fedele alle viste in sezione:
+    // lascia vedere la camera al plasma che brilla all'interno.
     {
       geometry: <latheGeometry args={[HULL_PROFILE, 80]} />,
       position: [0, 0, 0],
       explodeDir: [0, 0.4, 0],
       color: METAL.light,
-      metalness: 0.88,
-      roughness: 0.28,
+      emissive: ACCENT_2,
+      metalness: 0.3,
+      roughness: 0.25,
+      ghost: 0.4,
+      motion: { pulse: { amp: 0.1, period: 3.6 } },
     },
-    // 5 — nozzle: anello anulare di pale che cinge l'equatore del disco.
+    // 5 — nozzle: anello equatoriale di pale (~32 nelle figure), reso come
+    // toro SFACCETTATO a segmenti netti che suggerisce le pale discrete.
+    // In azione: l'anello di pale ruota (vortici orientati dal ring).
     {
-      geometry: <torusGeometry args={[1.58, 0.13, 8, 64]} />,
+      geometry: <torusGeometry args={[1.58, 0.13, 4, 32]} />,
       rotation: [Math.PI / 2, 0, 0],
       position: [0, 0, 0],
       explodeDir: [0, -1, 0],
@@ -100,6 +114,8 @@ const SLOTS_BY_PATENT: Record<string, Slot[]> = {
       emissive: ACCENT,
       metalness: 0.74,
       roughness: 0.4,
+      flatShading: true,
+      motion: { spin: { axis: [0, 0, 1], speed: 1.1 } },
     },
   ],
 };
@@ -124,6 +140,8 @@ export function PlasmaCraft({ patent }: { patent: Patent }) {
             metalness={slot.metalness}
             roughness={slot.roughness}
             flatShading={slot.flatShading}
+            ghost={slot.ghost}
+            motion={slot.motion}
           >
             {slot.geometry}
           </SelectablePart>

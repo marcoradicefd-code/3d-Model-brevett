@@ -25,6 +25,8 @@ const SLOTS_BY_PATENT: Record<string, Slot[]> = {
   GB1479450A: [
     // 1) flywheel — volano PIATTO e pieno: cilindro molto schiacciato, in punta
     //    al sub-asse inclinato, sporgente lateralmente (componenti 4/7).
+    //    In azione: l'intero gruppo braccio+perno+disco rivoluziona attorno
+    //    all'albero verticale (la "girandola" del brevetto).
     {
       geometry: <cylinderGeometry args={[0.62, 0.62, 0.16, 48]} />,
       position: [1.18, 0.45, 0],
@@ -33,6 +35,7 @@ const SLOTS_BY_PATENT: Record<string, Slot[]> = {
       color: METAL.light,
       metalness: 0.9,
       roughness: 0.22,
+      motion: { orbit: 0.9 },
     },
     // 2) gimbal — sub-asse/perno corto INCLINATO che regge il disco e ne
     //    consente lo spin proprio (componenti 3/6): cilindretto sottile a V.
@@ -44,6 +47,7 @@ const SLOTS_BY_PATENT: Record<string, Slot[]> = {
       color: METAL.mid,
       metalness: 0.85,
       roughness: 0.3,
+      motion: { orbit: 0.9 },
     },
     // 3) arm — braccio radiale che dall'albero centrale si protende verso il
     //    disco (componente 2): prisma orizzontale allungato.
@@ -54,6 +58,7 @@ const SLOTS_BY_PATENT: Record<string, Slot[]> = {
       color: METAL.base,
       metalness: 0.78,
       roughness: 0.34,
+      motion: { orbit: 0.9 },
     },
     // 4) motor — mezzo di azionamento: cassa cilindrica tozza coassiale alla
     //    base dell'albero (inferito, non dettagliato nelle figure).
@@ -98,6 +103,8 @@ export function GyroRotor({ patent }: { patent: Patent }) {
             metalness={slot.metalness}
             roughness={slot.roughness}
             flatShading={slot.flatShading}
+            ghost={slot.ghost}
+            motion={slot.motion}
           >
             {slot.geometry}
           </SelectablePart>

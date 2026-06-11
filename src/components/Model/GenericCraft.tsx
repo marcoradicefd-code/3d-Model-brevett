@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import * as THREE from 'three';
 import type { Patent } from '../../data/patents';
-import { SelectablePart } from './SelectablePart';
+import { SelectablePart, type PartMotion } from './SelectablePart';
 import { partProps } from '../../lib/model';
 import { ACCENT, ACCENT_2, METAL } from '../../lib/theme';
 
@@ -28,6 +28,10 @@ export type Slot = {
   metalness?: number;
   roughness?: number;
   flatShading?: boolean;
+  /** Base opacity for translucent field/plasma parts (see SelectablePart). */
+  ghost?: number;
+  /** Animazione "prototipo in azione" della parte (see SelectablePart). */
+  motion?: PartMotion;
 };
 
 // ── US10144532B2 — "Craft using an inertial mass reduction device" (Pais cone)
@@ -61,7 +65,8 @@ const CONE_SLOTS: Slot[] = [
     metalness: 0.88,
     roughness: 0.26,
   },
-  // 2) em-emitters — anello di piccoli cilindri radiali sulla parete (toro evocativo)
+  // 2) em-emitters — anello di piccoli cilindri radiali sulla parete (toro
+  //    evocativo); in azione: pulsazione dell'emissive (emettitori eccitati)
   {
     geometry: <torusGeometry args={[0.62, 0.07, 12, 48]} />,
     rotation: [Math.PI / 2, 0, 0],
@@ -71,8 +76,10 @@ const CONE_SLOTS: Slot[] = [
     emissive: ACCENT,
     metalness: 0.92,
     roughness: 0.22,
+    motion: { pulse: { amp: 0.4, period: 2.6 } },
   },
-  // 3) gas-layer — alone ellissoidale trasparente emissivo (plasma) attorno al cono
+  // 3) gas-layer — alone ellissoidale TRANSLUCIDO emissivo (vacuum plasma):
+  // ghost -> non ruba i click al cono interno e lascia visibili i suoi hotspot
   {
     geometry: <sphereGeometry args={[0.95, 40, 28]} />,
     scale: [1.0, 1.45, 1.0],
@@ -80,10 +87,13 @@ const CONE_SLOTS: Slot[] = [
     explodeDir: [1, 0.25, 0],
     color: METAL.glass,
     emissive: ACCENT_2,
-    metalness: 0.1,
-    roughness: 0.1,
+    metalness: 0.05,
+    roughness: 0.45,
+    ghost: 0.16,
+    motion: { pulse: { amp: 0.18, period: 3.2 } },
   },
-  // 4) power — nucleo centrale emissivo (sorgente ad alta densità)
+  // 4) power — nucleo centrale emissivo (sorgente ad alta densità); in azione
+  //    respira lentamente (accumulo/rilascio di energia)
   {
     geometry: <cylinderGeometry args={[0.16, 0.2, 1.1, 24]} />,
     position: [0, -0.1, 0],
@@ -92,6 +102,7 @@ const CONE_SLOTS: Slot[] = [
     emissive: ACCENT,
     metalness: 0.6,
     roughness: 0.3,
+    motion: { pulse: { amp: 0.5, period: 2.1 } },
   },
   // 5) control — piccolo box presso la base (sistema di controllo)
   {
@@ -128,6 +139,8 @@ export function GenericCraft({ patent }: { patent: Patent }) {
             metalness={slot.metalness}
             roughness={slot.roughness}
             flatShading={slot.flatShading}
+            ghost={slot.ghost}
+            motion={slot.motion}
           >
             {slot.geometry}
           </SelectablePart>

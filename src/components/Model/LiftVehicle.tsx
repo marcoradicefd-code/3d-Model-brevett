@@ -1,37 +1,27 @@
-import * as THREE from 'three';
 import type { Patent } from '../../data/patents';
 import type { Slot } from './GenericCraft';
 import { SelectablePart } from './SelectablePart';
 import { partProps } from '../../lib/model';
-import { ACCENT, ACCENT_2, METAL } from '../../lib/theme';
+import { ACCENT_2, METAL } from '../../lib/theme';
 
 /**
  * lift-vehicle — shape condivisa da 2 brevetti, mappata per INDICE su patent.id.
  * Ogni brevetto ha una silhouette DIVERSA e fedele alle figure reali:
  *
- *  US5797563  → WINGED-BODY (velivolo affusolato):
- *    body fusoliera capsule lungo X · flow-system canopy basso sul dorso ·
- *    leading-edge cuneo affilato al muso · control-surfaces ali piatte lungo Z ·
- *    trailing-edge impennaggio sottile in coda.
+ *  US5797563  → WINGED-BODY (jet convenzionale con sistema microonde-plasma):
+ *    body fusoliera capsule lungo X · flow-system bolla di plasma translucida
+ *    che avvolge il mezzo (firma del brevetto) · leading-edge barra raccordata
+ *    davanti alle ali · control-surfaces ali piatte lungo Z · trailing-edge
+ *    slat dietro alle ali.
  *
- *  US11027816 → TOROID-LIFTER (struttura a portanza anulare):
- *    lift-structure grande toro orizzontale che domina · upper-surface cupola
- *    sopra l'anello · intakes prese sul fronte · propulsion ugelli posteriori ·
- *    frame carrello sotto.
+ *  US11027816 → TOROID-LIFTER (anello cavo a galleggiamento sotto vuoto):
+ *    lift-structure grande toro orizzontale che domina · upper-surface calotta
+ *    anulare di pannelli sul dorso · intakes pompe da vuoto sotto la scocca ·
+ *    propulsion disco rotore al perimetro · frame payload sospeso nel foro.
  *
  * Mirrors the canonical GenericCraft pattern: 5 SLOTS per patent, una geometria
  * per parte. Colori neutri da METAL; l'accento lo applica SelectablePart.
  */
-
-// Cupola a lathe (mezzo profilo ruotato) per il dorso del toroide.
-const DOME_PROFILE: THREE.Vector2[] = [
-  new THREE.Vector2(0.0, 0.55),
-  new THREE.Vector2(0.28, 0.5),
-  new THREE.Vector2(0.52, 0.4),
-  new THREE.Vector2(0.72, 0.26),
-  new THREE.Vector2(0.86, 0.12),
-  new THREE.Vector2(0.95, 0.0),
-];
 
 const WINGED_BODY: Slot[] = [
   // body — fusoliera affusolata, capsule orizzontale lungo X
@@ -44,26 +34,30 @@ const WINGED_BODY: Slot[] = [
     metalness: 0.86,
     roughness: 0.26,
   },
-  // flow-system — canopy/dorso curvo basso, sfera molto schiacciata sul dorso
+  // flow-system — la FIRMA del brevetto: bolla di plasma/aria rarefatta che
+  // avvolge il velivolo (ghost translucido emissivo, come nelle FIG 2/3)
   {
-    geometry: <sphereGeometry args={[1, 32, 24]} />,
-    scale: [1.4, 0.35, 0.7],
-    position: [0.2, 0.46, 0],
+    geometry: <sphereGeometry args={[1, 40, 28]} />,
+    scale: [2.05, 0.72, 1.05],
+    position: [0.1, 0, 0],
     explodeDir: [0, 1.1, 0],
     color: METAL.glass,
     emissive: ACCENT_2,
-    metalness: 0.22,
-    roughness: 0.1,
+    metalness: 0.05,
+    roughness: 0.45,
+    ghost: 0.14,
+    motion: { pulse: { amp: 0.16, period: 3 } },
   },
-  // leading-edge — cuneo affilato al muso (cono che punta in X+)
+  // leading-edge — bordo d'attacco raccordato lungo l'apertura alare (con i
+  // radome di trasmissione): barra cilindrica sottile davanti alle ali
   {
-    geometry: <coneGeometry args={[0.5, 1.1, 24]} />,
-    rotation: [0, 0, -Math.PI / 2],
-    position: [1.55, 0, 0],
-    explodeDir: [1.3, 0, 0],
-    color: METAL.mid,
-    metalness: 0.82,
-    roughness: 0.3,
+    geometry: <cylinderGeometry args={[0.05, 0.05, 2.9, 16]} />,
+    rotation: [Math.PI / 2, 0, 0],
+    position: [0.44, -0.04, 0],
+    explodeDir: [1.2, 0, 0],
+    color: METAL.light,
+    metalness: 0.88,
+    roughness: 0.24,
   },
   // control-surfaces — ali piatte e larghe lungo Z, spessore minimo
   {
@@ -74,14 +68,15 @@ const WINGED_BODY: Slot[] = [
     metalness: 0.78,
     roughness: 0.34,
   },
-  // trailing-edge — impennaggio verticale sottile in coda (X-)
+  // trailing-edge — bordo d'uscita con gli array di radome più ampi: slat
+  // sottile dietro alle ali
   {
-    geometry: <boxGeometry args={[0.5, 0.7, 0.07]} />,
-    position: [-1.5, 0.28, 0],
-    explodeDir: [-1.3, 0.2, 0],
+    geometry: <boxGeometry args={[0.18, 0.045, 2.9]} />,
+    position: [-0.7, -0.04, 0],
+    explodeDir: [-1.3, 0, 0],
     color: METAL.dark,
-    metalness: 0.72,
-    roughness: 0.4,
+    metalness: 0.74,
+    roughness: 0.36,
   },
 ];
 
@@ -96,36 +91,41 @@ const TOROID_LIFTER: Slot[] = [
     metalness: 0.85,
     roughness: 0.28,
   },
-  // upper-surface — dorso a cupola sopra l'anello (lathe)
+  // upper-surface — calotta anulare con i pannelli solari sull'arco superiore
+  // del toro (le figure NON mostrano cupole: solo il dorso dell'anello)
   {
-    geometry: <latheGeometry args={[DOME_PROFILE, 48]} />,
-    scale: [1.35, 1.0, 1.35],
-    position: [0, 0.05, 0],
+    geometry: <torusGeometry args={[1.25, 0.22, 14, 64]} />,
+    rotation: [Math.PI / 2, 0, 0],
+    scale: [1, 1, 0.45],
+    position: [0, 0.26, 0],
     explodeDir: [0, 1.2, 0],
-    color: METAL.glass,
+    color: METAL.darker,
     emissive: ACCENT_2,
-    metalness: 0.3,
-    roughness: 0.14,
+    metalness: 0.5,
+    roughness: 0.22,
   },
-  // intakes — prese d'aria sul fronte del toro (X+)
+  // intakes — pompe da vuoto con valvole sul lato inferiore della scocca
   {
-    geometry: <boxGeometry args={[0.42, 0.34, 0.9]} />,
-    position: [1.38, 0, 0],
-    explodeDir: [1.3, 0, 0],
-    color: METAL.mid,
-    emissive: ACCENT,
-    metalness: 0.8,
-    roughness: 0.3,
-  },
-  // propulsion — ugelli/cilindri di spinta posteriori (X-)
-  {
-    geometry: <cylinderGeometry args={[0.26, 0.32, 0.85, 28]} />,
-    rotation: [0, 0, Math.PI / 2],
-    position: [-1.55, 0, 0],
-    explodeDir: [-1.4, 0, 0],
+    geometry: <boxGeometry args={[0.36, 0.28, 0.36]} />,
+    rotation: [0, Math.PI / 4, 0],
+    position: [0.88, -0.34, 0.88],
+    explodeDir: [0.7, -0.9, 0.7],
     color: METAL.dark,
-    metalness: 0.75,
-    roughness: 0.36,
+    metalness: 0.66,
+    roughness: 0.4,
+  },
+  // propulsion — disco rotore (elica) su supporto al perimetro esterno;
+  // poche facce + flatShading così la rotazione si VEDE. In azione: gira.
+  {
+    geometry: <cylinderGeometry args={[0.36, 0.36, 0.06, 8]} />,
+    rotation: [0, 0, Math.PI / 2],
+    position: [-1.78, 0, 0],
+    explodeDir: [-1.4, 0, 0],
+    color: METAL.light,
+    metalness: 0.85,
+    roughness: 0.25,
+    flatShading: true,
+    motion: { spin: { axis: [0, 1, 0], speed: 9 } },
   },
   // frame — payload centrale sospeso nel foro del toro (tratto distintivo)
   {
@@ -163,6 +163,8 @@ export function LiftVehicle({ patent }: { patent: Patent }) {
             metalness={slot.metalness}
             roughness={slot.roughness}
             flatShading={slot.flatShading}
+            ghost={slot.ghost}
+            motion={slot.motion}
           >
             {slot.geometry}
           </SelectablePart>

@@ -41,7 +41,8 @@ const TRIANGULAR_SPACECRAFT: Slot[] = [
   },
   // 2. vertex-emitters - emitter array running along the triangular edges,
   //    evoked by a thin emissive 3-sided ring tracing the hull perimeter,
-  //    its corners landing on the three vertices.
+  //    its corners landing on the three vertices. In azione: l'anello
+  //    triangolare ruota lentamente (campo che spazza il perimetro) e pulsa.
   {
     position: [0, -0.16, 0],
     rotation: [0, HULL_NOSE_FIX, 0],
@@ -52,18 +53,23 @@ const TRIANGULAR_SPACECRAFT: Slot[] = [
     roughness: 0.3,
     flatShading: true,
     geometry: <cylinderGeometry args={[1.55, 1.55, 0.12, 3, 1, true]} />,
+    motion: { spin: { axis: [0, 1, 0], speed: 0.6 }, pulse: { amp: 0.35, period: 2.8 } },
   },
-  // 3. core-cavity - shallow cylindrical cavity / sphere on belly center
+  // 3. core-cavity - shallow cavity on belly center; ghost emissivo per il
+  //    plasma di xeno della cavita' risonante anulare (rif. 150)
   {
     position: [0, -0.32, 0],
     explodeDir: [0, -0.7, 0],
-    color: METAL.darker,
+    color: METAL.glass,
     emissive: ACCENT_2,
-    metalness: 0.4,
-    roughness: 0.7,
+    metalness: 0.1,
+    roughness: 0.4,
+    ghost: 0.55,
     geometry: <sphereGeometry args={[0.46, 24, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />,
+    motion: { pulse: { amp: 0.2, period: 3.4 } },
   },
-  // 4. generator - flat disc / short cylinder in the center of the hull
+  // 4. generator - flat disc / short cylinder in the center of the hull;
+  //    in azione: respiro dell'emissive (generatore EM al lavoro)
   {
     position: [0, 0.04, 0],
     explodeDir: [0.9, 0, 0],
@@ -72,6 +78,7 @@ const TRIANGULAR_SPACECRAFT: Slot[] = [
     metalness: 0.85,
     roughness: 0.25,
     geometry: <cylinderGeometry args={[0.5, 0.5, 0.16, 32]} />,
+    motion: { pulse: { amp: 0.3, period: 2.4 } },
   },
   // 5. dome - low hemispherical dome on top center
   {
@@ -101,6 +108,7 @@ const DIPOLE_SPACECRAFT: Slot[] = [
   // 2. corner-electrodes - the three sharp VERTICAL charged edges at the
   //    corners, evoked by a tall open 3-sided prism whose three vertical
   //    edges land exactly on the triangle vertices (copper plates meeting).
+  //    In azione: pulsazione di carica (+V/+V/-V agli spigoli).
   {
     position: [0, 0, 0],
     rotation: [0, HULL_NOSE_FIX, 0],
@@ -111,6 +119,7 @@ const DIPOLE_SPACECRAFT: Slot[] = [
     roughness: 0.2,
     flatShading: true,
     geometry: <cylinderGeometry args={[1.7, 1.7, 0.62, 3, 1, true]} />,
+    motion: { pulse: { amp: 0.45, period: 2.4 } },
   },
   // 3. top-dome - hemispherical dome on the top center of the plate
   {
@@ -121,7 +130,8 @@ const DIPOLE_SPACECRAFT: Slot[] = [
     roughness: 0.15,
     geometry: <latheGeometry args={[DOME_PROFILE, 32]} />,
   },
-  // 4. central-ring - flat torus lying flat on the belly, concentric
+  // 4. central-ring - flat torus lying flat on the belly, concentric;
+  //    in azione: pulsazione del circuito di campo
   {
     position: [0, -0.26, 0],
     rotation: [Math.PI / 2, 0, 0],
@@ -131,6 +141,7 @@ const DIPOLE_SPACECRAFT: Slot[] = [
     metalness: 0.8,
     roughness: 0.3,
     geometry: <torusGeometry args={[0.55, 0.1, 16, 48]} />,
+    motion: { pulse: { amp: 0.3, period: 3 } },
   },
   // 5. hv-supply - small box under the plate (HV electrostatic generator)
   {
@@ -169,6 +180,8 @@ export function TriangleCraft({ patent }: { patent: Patent }) {
             metalness={slot.metalness}
             roughness={slot.roughness}
             flatShading={slot.flatShading}
+            ghost={slot.ghost}
+            motion={slot.motion}
           >
             {slot.geometry}
           </SelectablePart>
