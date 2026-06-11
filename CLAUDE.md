@@ -44,10 +44,17 @@ design-system/MASTER.md       # fonte di verità del design
 
 ## CONTRATTO (rispettarlo in tutti i modelli 3D)
 Ogni sotto-mesh di un modello si avvolge in **`<SelectablePart>`** (`components/Model/SelectablePart.tsx`):
-gestisce `userData={{partId,name,description}}`, hover (emissive accent + cursor pointer),
-click→`selectPart`, dim delle altre parti, exploded (`explodeDir`), wireframe e animazione
+gestisce `userData={{partId,name,description}}`, hover (cursor pointer + tooltip),
+click→`selectPart`, outline accent della selezione (via `<Select>` + Outline in Scene),
+dim delle altre parti, exploded (`explodeDir`), wireframe e animazione
 in `frameloop="demand"` (chiama `invalidate()`). I componenti modello **non** reimplementano
-nulla di questo: passano solo geometria, `position`, `explodeDir`, colori (`lib/theme` → `METAL`, `ACCENT`).
+nulla di questo: passano solo geometria, `position`, `explodeDir`, colori (`lib/theme` → `METAL`, `ACCENT`)
+e, opzionali: **`ghost`** (parti campo/plasma translucide: niente raycast/ombre, selezionabili
+da hotspot o dal pannello) e **`motion`** (spec dichiarativa "prototipo in azione":
+`spin` rotazione propria · `orbit` rivoluzione attorno a Y · `pulse` respiro emissive ·
+`stretch` telescopico lungo Y locale; orbit/stretch rientrano a riposo quando una parte
+è selezionata). Le animazioni dipendono dal setting `animating` dello store (persistito,
+toggle Play/Pausa in Controls / tasto A) e si fermano sempre con `prefers-reduced-motion`.
 Nome/descrizione si ottengono con `partProps(patent, id)` (`lib/model.ts`).
 Firma modello: `function XCraft({ patent }: { patent: Patent })`.
 `ModelFactory` mappa `patent.shape` → componente; se `patent.modelUrl` è presente, carica il `.glb` con `useGLTF`.
@@ -98,7 +105,7 @@ Materiali: `meshStandardMaterial` (metalness ~0.6–0.9, roughness ~0.2–0.4); 
 - [ ] `npm run build` e `tsc --noEmit` puliti.
 
 ## Tastiera
-↑/↓ scorrono i brevetti · Esc deseleziona la parte · R reset camera.
+↑/↓ scorrono i brevetti · Esc deseleziona la parte · R reset camera · A animazioni on/off.
 
 ## Correttezza (tono)
 Tecnologie speculative/controverse: tutte le descrizioni in tono neutro
